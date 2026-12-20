@@ -1,0 +1,3842 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE UNFAIR CHRISTMAS GAME: MEGA CHAOS EDITION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0D1B2A;
+      --bg-mid: #162B40;
+      --bg-card: #1B334B;
+      --white: #FFFFFF;
+      --slate-900: #0F172A;
+      --slate-700: #334155;
+      --slate-500: #64748B;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --red: #D62828;
+      --red-dark: #A61B1B;
+      --green: #1B7A43;
+      --green-dark: #135930;
+      --gold: #F4B400;
+      --gold-dark: #C99200;
+      --grinch: #65A30D;
+      --grinch-dark: #4D7C0F;
+      --ice: #0284C7;
+      --ice-light: #E0F2FE;
+      --purple: #7C3AED;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100vh;
+      overflow-y: auto;
+      background: radial-gradient(circle at top, #1A3552 0%, var(--bg-mid) 40%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      color: var(--white);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 90px;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Background Snow & Confetti Canvases */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 1200; }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: var(--red-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-dark); }
+    .btn-gold { background: var(--gold); color: var(--slate-900); }
+    .btn-gold:hover:not(:disabled) { background: #FFCA28; }
+    .btn-grinch { background: var(--grinch); color: #fff; }
+    .btn-grinch:hover:not(:disabled) { background: var(--grinch-dark); }
+    .btn-ice { background: var(--ice); color: #fff; }
+    .btn-ice:hover:not(:disabled) { background: #0369A1; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-purple:hover:not(:disabled) { background: #6D28D9; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+    .btn-light {
+      background: var(--slate-100);
+      color: var(--slate-900);
+      border-color: var(--slate-200);
+    }
+    .btn-light:hover:not(:disabled) { background: var(--slate-200); }
+    .btn-lg {
+      font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+      padding: 14px 28px;
+      border-radius: var(--radius-md);
+    }
+    .btn-sm {
+      font-size: 0.88rem;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+    .btn-xs {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    /* Hidden helper */
+    .hidden { display: none !important; }
+
+    /* =====================================================
+       PHASE 1: LOBBY
+    ===================================================== */
+    .lobby-wrap {
+      max-width: 960px;
+      margin: 16px auto;
+    }
+    .lobby-hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .lobby-badge {
+      display: inline-block;
+      background: rgba(244, 180, 0, 0.18);
+      border: 1.5px solid var(--gold);
+      color: #FDE68A;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .lobby-hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      line-height: 1.1;
+    }
+    .lobby-hero h1 span {
+      color: var(--gold);
+    }
+    .lobby-hero p {
+      color: #CBD5E1;
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      margin-top: 8px;
+    }
+
+    .lobby-card {
+      background: var(--white);
+      color: var(--slate-900);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 3vw, 32px);
+      box-shadow: var(--shadow-lg);
+      border-top: 6px solid var(--red);
+    }
+
+    .lobby-section {
+      margin-bottom: 22px;
+      padding-bottom: 20px;
+      border-bottom: 2px dashed var(--slate-200);
+    }
+    .lobby-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .lobby-section h2 {
+      font-size: 1.35rem;
+      color: var(--bg-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-count-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .team-count-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--slate-200);
+      background: var(--slate-100);
+      color: var(--slate-900);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .team-count-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green-dark);
+    }
+
+    .lobby-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .lobby-team-input-box {
+      background: var(--slate-100);
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .lobby-team-input-box label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--slate-500);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .lobby-team-input-box input {
+      width: 100%;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--slate-900);
+      background: #fff;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      outline: none;
+    }
+    .lobby-team-input-box input:focus {
+      border-color: var(--ice);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    .lobby-options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .budget-pill {
+      background: #FEF3C7;
+      border: 2px solid var(--gold);
+      color: #78350F;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .segmented-control {
+      display: inline-flex;
+      background: var(--slate-100);
+      border: 2px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-700);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segmented-btn.active {
+      background: var(--bg-dark);
+      color: #fff;
+    }
+
+    .speech-details {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+    .speech-details summary {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--red);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .speech-details summary::-webkit-details-marker { display: none; }
+    .speech-content {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 1rem;
+      color: var(--slate-700);
+      line-height: 1.6;
+    }
+    .speech-content p { margin-bottom: 10px; }
+
+    .lobby-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    /* =====================================================
+       PHASE 2: TOP BAR & TEAM BOARD
+    ===================================================== */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(13, 27, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mini h1 {
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+      color: #fff;
+      line-height: 1.1;
+    }
+    .brand-mini h1 span { color: var(--gold); }
+
+    .fairness-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 1.15vw, 0.98rem);
+      background: rgba(27, 122, 67, 0.25);
+      border: 1.5px solid #34D399;
+      color: #D1FAE5;
+    }
+    .fairness-pill.uneven {
+      background: rgba(244, 180, 0, 0.2);
+      border-color: var(--gold);
+      color: #FEF3C7;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Teams Grid */
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .team-card {
+      background: rgba(27, 51, 75, 0.92);
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .team-card:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .team-card.active-turn {
+      background: linear-gradient(160deg, #1E3F5E 0%, #16304A 100%);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(244, 180, 0, 0.28), var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .team-card.has-curse {
+      border-color: var(--grinch);
+    }
+    .team-card.active-turn.has-curse {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(101, 163, 13, 0.45), var(--shadow-md);
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .team-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .turn-badge {
+      background: var(--gold);
+      color: var(--slate-900);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      animation: pulseGold 1.8s infinite;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 180, 0, 0.6); }
+      50% { box-shadow: 0 0 0 7px rgba(244, 180, 0, 0); }
+    }
+
+    .team-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 10px;
+    }
+    .team-score {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.85rem, 2.8vw, 2.45rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+    }
+    .team-score.negative { color: #FCA5A5; }
+    .team-score.leader { color: #FDE047; }
+
+    .score-adjust {
+      display: flex;
+      gap: 5px;
+    }
+    .adj-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .adj-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .chip-hint { background: rgba(214, 40, 40, 0.26); border: 1px solid #F87171; color: #FECACA; }
+    .chip-hint.used { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.3); color: #94A3B8; text-decoration: line-through; opacity: 0.6; }
+    .chip-shield { background: rgba(2, 132, 199, 0.3); border: 1px solid #38BDF8; color: #BAE6FD; }
+    .chip-xray { background: rgba(244, 180, 0, 0.26); border: 1px solid var(--gold); color: #FEF08A; }
+    .chip-curse { background: rgba(101, 163, 13, 0.35); border: 1.5px solid #A3E635; color: #ECFCCB; }
+    .chip-turns { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #CBD5E1; margin-left: auto; }
+
+    .curse-penalty-row {
+      margin-top: 9px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .curse-penalty-btn {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      border: 1.5px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .curse-penalty-btn:hover { background: var(--red-dark); }
+
+    /* =====================================================
+       PICKING BANNER & 32 MYSTERY BOXES GRID
+    ===================================================== */
+    .picking-banner {
+      background: linear-gradient(90deg, var(--gold) 0%, #FDE047 50%, var(--gold) 100%);
+      color: var(--slate-900);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 0 28px rgba(244, 180, 0, 0.45);
+      animation: bannerBounce 0.4s ease;
+    }
+    @keyframes bannerBounce {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .picking-banner h2 {
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    }
+
+    .board-panel {
+      background: rgba(13, 27, 42, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1024px) {
+      .boxes-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .boxes-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    }
+
+    .gift-box {
+      position: relative;
+      aspect-ratio: 1.15 / 1;
+      border-radius: 14px;
+      border: 2.5px solid rgba(255, 255, 255, 0.26);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+      user-select: none;
+    }
+    /* Gift ribbons */
+    .gift-box:not(.opened)::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 14px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+    .gift-box:not(.opened)::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      top: 50%;
+      height: 14px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+    .gift-c0 { background: linear-gradient(145deg, #E11D48, #9F1239); }
+    .gift-c1 { background: linear-gradient(145deg, #16A34A, #14532D); }
+    .gift-c2 { background: linear-gradient(145deg, #D97706, #92400E); }
+    .gift-c3 { background: linear-gradient(145deg, #0284C7, #0C4A6E); }
+    .gift-c4 { background: linear-gradient(145deg, #7C3AED, #4C1D95); }
+    .gift-c5 { background: linear-gradient(145deg, #0D9488, #134E4A); }
+
+    .gift-box:not(.opened):hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42);
+      border-color: #fff;
+    }
+    .boxes-grid.picking-mode .gift-box:not(.opened) {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(244, 180, 0, 0.45);
+      animation: giftWiggle 2.2s infinite ease-in-out;
+    }
+    @keyframes giftWiggle {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    .gift-num {
+      position: relative;
+      z-index: 2;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      background: rgba(13, 27, 42, 0.35);
+      padding: 2px 12px;
+      border-radius: 10px;
+    }
+    .gift-bow {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.95rem;
+      z-index: 2;
+      opacity: 0.9;
+    }
+
+    .gift-box.opened {
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px dashed rgba(148, 163, 184, 0.3);
+      cursor: default;
+      box-shadow: none;
+      padding: 6px;
+      text-align: center;
+    }
+    .gift-box.opened .opened-num {
+      position: absolute;
+      top: 4px;
+      left: 7px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+    .gift-box.opened .opened-icon {
+      font-size: clamp(1.35rem, 2vw, 1.8rem);
+      line-height: 1.1;
+    }
+    .gift-box.opened .opened-owner {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #CBD5E1;
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .gift-box.opened .opened-summary {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #94A3B8;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Bottom Action Bar below grid */
+    .challenge-launch-bar {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .challenge-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+    .challenge-select-wrap label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #CBD5E1;
+    }
+    .challenge-select-wrap select {
+      background: var(--bg-dark);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      max-width: 240px;
+    }
+
+    /* =====================================================
+       MODALS (High Contrast Snow-White Cards)
+    ===================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 14, 24, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 80px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 900px;
+      background: var(--white);
+      color: var(--slate-900);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin: auto 0;
+      animation: modalPop 0.22s ease;
+    }
+    @keyframes modalPop {
+      0% { transform: scale(0.95) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      background: var(--bg-dark);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header.steal-mode {
+      background: linear-gradient(90deg, #B91C1C, #DC2626);
+    }
+    .modal-header.gold-mode {
+      background: linear-gradient(90deg, #B45309, #D97706);
+    }
+    .modal-header.grinch-mode {
+      background: linear-gradient(90deg, #3F6212, #65A30D);
+    }
+    .modal-header.green-mode {
+      background: linear-gradient(90deg, #14532D, #1B7A43);
+    }
+    .modal-header h2 {
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .modal-body {
+      padding: clamp(20px, 3vw, 32px);
+    }
+
+    /* Challenge Task Card */
+    .challenge-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .challenge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 2px solid #BFDBFE;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--slate-100);
+      border: 2px solid var(--slate-200);
+      padding: 6px 16px;
+      border-radius: 14px;
+    }
+    .timer-digits {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+      font-weight: 700;
+      color: var(--bg-dark);
+      min-width: 72px;
+      text-align: center;
+    }
+    .timer-box.urgent {
+      background: #FEF2F2;
+      border-color: var(--red);
+      animation: urgentShake 0.4s infinite;
+    }
+    .timer-box.urgent .timer-digits { color: var(--red); }
+    @keyframes urgentShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    .challenge-prompt-box {
+      background: #F8FAFC;
+      border: 3px solid var(--slate-200);
+      border-radius: 18px;
+      padding: clamp(20px, 3vw, 32px);
+      text-align: center;
+      font-size: clamp(1.3rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .teacher-key-box {
+      background: #FEF9C3;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      color: #713F12;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .modal-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-decision-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .modal-decision-row { grid-template-columns: 1fr; }
+    }
+
+    /* Steal Mode */
+    .steal-panel {
+      background: #FEF2F2;
+      border: 3px solid var(--red);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .steal-panel h3 {
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      color: var(--red);
+      margin-bottom: 14px;
+    }
+    .steal-teams-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    /* Box Modal (Appearance -> Chaos -> Decision -> Reveal) */
+    .box-stage-card {
+      text-align: center;
+      padding: 16px;
+      background: #F8FAFC;
+      border: 3px solid var(--slate-200);
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+    .box-big-icon {
+      font-size: clamp(3.6rem, 6vw, 5rem);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .box-appearance-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      color: var(--bg-dark);
+      margin-bottom: 6px;
+    }
+    .box-secret-badge {
+      display: inline-block;
+      background: var(--bg-dark);
+      color: var(--gold);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .xray-banner {
+      background: #FEF3C7;
+      border: 2.5px dashed var(--gold-dark);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .xray-secret-reveal {
+      background: #0F172A;
+      color: #FDE047;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .chaos-bar {
+      background: #FFF7ED;
+      border: 2.5px solid #FB923C;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .chaos-text {
+      font-weight: 800;
+      font-size: clamp(1rem, 1.5vw, 1.18rem);
+      color: #9A3412;
+    }
+
+    .decision-box {
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+    .decision-prompt {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      color: var(--bg-dark);
+      margin-bottom: 14px;
+    }
+    .decision-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    /* Reveal Card */
+    .reveal-box {
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 3px solid transparent;
+    }
+    .reveal-box.good { background: #ECFDF5; border-color: var(--green); color: #064E3B; }
+    .reveal-box.trap { background: #FEF2F2; border-color: var(--red); color: #7F1D1D; }
+    .reveal-box.curse { background: #F7FEE7; border-color: var(--grinch); color: #365314; }
+    .reveal-box.chaos { background: #FFFBEB; border-color: var(--gold); color: #78350F; }
+    .reveal-box.shield { background: #F0F9FF; border-color: var(--ice); color: #0C4A6E; }
+
+    .reveal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      margin-bottom: 8px;
+    }
+    .reveal-desc {
+      font-size: clamp(1.1rem, 1.9vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .shield-intercept-box {
+      background: linear-gradient(135deg, #E0F2FE, #BAE6FD);
+      border: 3px solid var(--ice);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .shield-intercept-box h3 {
+      color: #0C4A6E;
+      font-size: clamp(1.25rem, 2vw, 1.6rem);
+      margin-bottom: 10px;
+    }
+
+    .interactive-effect-box {
+      background: #F8FAFC;
+      border: 2.5px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .interactive-effect-box h3 {
+      font-size: 1.25rem;
+      color: var(--bg-dark);
+      margin-bottom: 12px;
+    }
+
+    .result-log {
+      background: #0F172A;
+      color: #F8FAFC;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    /* Auction */
+    .auction-price-display {
+      background: linear-gradient(135deg, #0D1B2A, #1E3A5F);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .auction-bid-val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.4rem, 4.5vw, 3.5rem);
+      color: var(--gold);
+    }
+    .auction-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .auction-team-card {
+      background: var(--slate-100);
+      border: 2px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .auction-team-card.leading {
+      background: #FEF3C7;
+      border-color: var(--gold);
+    }
+
+    /* Finale & Podium */
+    .finale-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .finale-team-card {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .finale-team-card h3 {
+      font-size: 1.25rem;
+      color: var(--bg-dark);
+    }
+    .finale-rescue-badge {
+      display: inline-block;
+      background: #DCFCE7;
+      color: #166534;
+      border: 1.5px solid #4ADE80;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+    .bet-input {
+      width: 100%;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      margin: 8px 0;
+      text-align: center;
+    }
+    .bet-quick-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .bet-quick-row button { flex: 1; }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 22px 0;
+    }
+    .diploma-card {
+      background: #FFFDF7;
+      border: 4px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      color: var(--slate-900);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .diploma-card.rank-1 {
+      border-color: #F4B400;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      transform: scale(1.02);
+    }
+    .diploma-card.rank-2 { border-color: #94A3B8; }
+    .diploma-card.rank-3 { border-color: #D97706; }
+    .diploma-card.rank-4 { border-color: var(--grinch); background: linear-gradient(180deg, #F7FEE7 0%, #FFFFFF 100%); }
+    .diploma-rank-pill {
+      display: inline-block;
+      background: var(--bg-dark);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .diploma-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.35rem;
+      color: var(--red);
+      margin: 6px 0;
+    }
+    .diploma-team {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.75rem;
+      color: var(--bg-dark);
+    }
+    .diploma-score {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      color: var(--green);
+      margin: 6px 0;
+    }
+    .diploma-quote {
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--slate-700);
+      margin-top: 8px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #fff;
+      border: 2px solid var(--gold);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+      z-index: 2000;
+      box-shadow: var(--shadow-lg);
+      animation: toastUp 0.25s ease;
+    }
+    @keyframes toastUp {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- ==================== PHASE 1: LOBBY ==================== -->
+    <section id="lobby-view" class="lobby-wrap hidden">
+      <div class="lobby-hero">
+        <div class="lobby-badge">🎄 VÁNOČNÍ TŘÍDNÍ HRA • 40–60 MINUT • 32 KRABIC &amp; 32 VÝZEV</div>
+        <h1>THE UNFAIR CHRISTMAS GAME:<br><span>MEGA CHAOS EDITION</span></h1>
+        <p>Žádná gramatika, žádný stres — jen angličtina, blafování, kletby a vánoční zvraty!</p>
+      </div>
+
+      <div class="lobby-card">
+        <div class="lobby-section">
+          <h2>👥 1. Nastavení týmů (dvojic v lavicích)</h2>
+          <div class="team-count-row">
+            <strong>Počet týmů:</strong>
+            <div id="team-count-buttons" style="display:flex; gap:8px;"></div>
+          </div>
+          <div id="lobby-teams-inputs" class="lobby-teams-grid"></div>
+        </div>
+
+        <div class="lobby-section">
+          <h2>🎁 2. Startovní rozpočet a rozložení 32 krabic</h2>
+          <div class="lobby-options-row">
+            <div class="budget-pill">
+              💰 Startovní rozpočet: 500 bodů / tým &nbsp;•&nbsp; ⚠️ Záporné body jsou povoleny!
+            </div>
+            <div class="segmented-control">
+              <button type="button" id="order-fixed-btn" class="segmented-btn active" onclick="setShuffleMode(false)">
+                📋 Přesně dle klíče 1–32
+              </button>
+              <button type="button" id="order-shuffle-btn" class="segmented-btn" onclick="setShuffleMode(true)">
+                🔀 Náhodně zamíchat krabice
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-section">
+          <details class="speech-details">
+            <summary>
+              <span>🎙️ Úvodní proslov pro děti (klikni pro rozbalení)</span>
+              <span>▼</span>
+            </summary>
+            <div class="speech-content">
+              <p><strong>„Dneska máme úplně poslední hodinu před Vánoci, takže zavřete sešity, žádná gramatika, žádný stres!</strong> Dneska hrajeme <em>The Unfair Christmas Game: Mega Chaos Edition</em> — a jak už název napovídá, tahle hra <strong>NENÍ fér</strong>!“</p>
+              <p>„Každá dvojice začíná s <strong>500 body</strong>, ale pozor: můžete se dostat i hluboko do mínusu! V každém kole splníte krátkou anglickou výzvu (hádanka, trivia, taboo nebo sprint). Pokud ji nezvládnete, ostatní týmy mají šanci na <strong>⚡ STEAL</strong> a ukradnou vám krabici!“</p>
+              <p>„Vítěz kola si vybere jednu ze <strong>32 tajemných vánočních krabic</strong>. Uvidíte ale jen to, <strong>jak krabice vypadá</strong> — a vzhled brutálně klame! Zlatý balíček může být Grinchova bomba a smradlavá ponožka může skrývat diamant. Ostatní týmy mají <strong>15 vteřin chaosu</strong> na ukecávání a blafování. Pak se musíte rozhodnout: <strong>WE KEEP IT!</strong> nebo <strong>WE GIFT IT!</strong>“</p>
+              <p>„Každý tým má 1× za hru žolíka <strong>🎅 Santa's Hint</strong>. Ve hře jsou schované i <strong>🛡️ Kouzelné štíty</strong>, šílené <strong>kletby</strong> (kdo je poruší a soupeři ho napráší, platí -50 bodů!), v poločase bude <strong>🕶️ Dražba Rentgenových brýlí</strong> a pět minut před koncem všechno rozhodne <strong>🔔 Půlnoční All-In Ruleta!</strong> Jdeme na to!“</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="lobby-cta">
+          <button type="button" class="btn btn-red btn-lg" onclick="startGameFromLobby()">
+            🎄 SPUSTIT MEGA CHAOS EDITION!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PHASE 2: MAIN GAME ==================== -->
+    <section id="game-view" class="hidden">
+      <!-- Top Control Bar -->
+      <header class="top-bar">
+        <div class="brand-mini">
+          <span style="font-size:1.7rem;">🎄</span>
+          <h1>UNFAIR CHRISTMAS <span>MEGA CHAOS</span></h1>
+        </div>
+
+        <div id="fairness-indicator" class="fairness-pill tabular"></div>
+
+        <div class="top-actions">
+          <button type="button" class="btn btn-purple btn-sm" onclick="openAuctionModal()">
+            ⚡ POLOČAS: Dražba brýlí (🕶️)
+          </button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openFinaleModal()">
+            🔔 PŮLNOC! VELKÉ FINÁLE
+          </button>
+          <button type="button" id="sound-toggle-btn" class="btn btn-ghost btn-sm" onclick="toggleSound()">
+            🔊 Zvuky
+          </button>
+          <button type="button" id="snow-toggle-btn" class="btn btn-ghost btn-sm" onclick="toggleSnow()">
+            ❄️ Sníh
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openSpeechModal()">
+            🎙️ Úvodní proslov
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="confirmResetToLobby()">
+            🔄 Nová hra / Lobby
+          </button>
+        </div>
+      </header>
+
+      <!-- Teams Scoreboard -->
+      <div id="teams-board" class="teams-grid"></div>
+
+      <!-- Picking Banner (visible only in Step 3) -->
+      <div id="picking-banner" class="picking-banner hidden">
+        <h2 id="picking-banner-text">🎁 Team A vybírá krabici 1–32!</h2>
+        <button type="button" class="btn btn-red btn-sm" onclick="cancelPickingMode()">
+          ✖ Zrušit výběr
+        </button>
+      </div>
+
+      <!-- 32 Boxes Grid -->
+      <div class="board-panel">
+        <div id="boxes-grid" class="boxes-grid"></div>
+
+        <div class="challenge-launch-bar">
+          <button type="button" id="launch-challenge-btn" class="btn btn-green btn-lg" onclick="launchNextChallenge()">
+            🧠 SPUSTIT VÝZVU PRO TEAM A
+          </button>
+
+          <div class="challenge-select-wrap">
+            <label for="manual-challenge-select">Vybrat výzvu:</label>
+            <select id="manual-challenge-select"></select>
+            <button type="button" class="btn btn-gold btn-sm" onclick="launchSelectedChallenge()">
+              ▶ Spustit
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== UNIVERSAL MODAL CONTAINER ==================== -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <script>
+    /* ====================================================================
+       1. KOMPLETNÍ DATABÁZE 32 TAJEMNÝCH KRABIC
+    ==================================================================== */
+    const BOXES_DATA = [
+      {
+        id: 1,
+        icon: "✨",
+        appearance: "Obří zlatá krabice se stuhou (Giant Golden Box) ✨",
+        title: "PAST! Grinchova bomba",
+        desc: "Grinchova bomba: -300 bodů!",
+        category: "trap",
+        harmful: true,
+        shortTag: "💣 -300",
+        effect: "points",
+        amount: -300
+      },
+      {
+        id: 2,
+        icon: "🧦",
+        appearance: "Smradlavá děravá ponožka (Smelly Old Sock) 🧦",
+        title: "JACKPOT! Schovaný diamant",
+        desc: "Schovaný diamant: +450 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "💎 +450",
+        effect: "points",
+        amount: 450
+      },
+      {
+        id: 3,
+        icon: "⏰",
+        appearance: "Tikající červená krabice (Ticking Red Box) ⏰",
+        title: "MEGA ZVRAT! Výměna s vedoucím",
+        desc: "Vyměň si CELÉ skóre s vedoucím týmem! (Když jsi 1., měníš s 2.!)",
+        category: "chaos",
+        harmful: true,
+        shortTag: "🔄 Swap #1",
+        effect: "swapLeader"
+      },
+      {
+        id: 4,
+        icon: "✉️",
+        appearance: "Malá nudná hnědá obálka (Tiny Boring Envelope) ✉️",
+        title: "DÁREK! Zlatý šek od Santy",
+        desc: "Zlatý šek od Santy: +300 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "🎁 +300",
+        effect: "points",
+        amount: 300
+      },
+      {
+        id: 5,
+        icon: "🕸️",
+        appearance: "Krabice plná pavučin (Box with Spider Webs) 🕸️",
+        title: "LOUPEŽ! +200 a krádež 200",
+        desc: "Dostaneš +200 bodů A ukradneš 200 bodů libovolnému týmu!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🦹 +200/-200",
+        effect: "stealOne"
+      },
+      {
+        id: 6,
+        icon: "📦",
+        appearance: "Třesoucí se hlučná bedna (Shaking Loud Box) 📦",
+        title: "SOBÍ ÚTOK!",
+        desc: "Všichni OSTATNÍ ztrácí -200 bodů! (Majitel krabice je v bezpečí.)",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🦌 Ostatní -200",
+        effect: "othersLose",
+        amount: -200
+      },
+      {
+        id: 7,
+        icon: "🎀",
+        appearance: "Nádherný růžový dárek (Pretty Pink Gift) 🎀",
+        title: "GRINCHOVA SEKERA! (÷ 2)",
+        desc: "Tvé body se DĚLÍ DVĚMA (÷ 2, zaokrouhleno na padesátky)!",
+        category: "trap",
+        harmful: true,
+        shortTag: "🪓 ÷ 2",
+        effect: "halveScore"
+      },
+      {
+        id: 8,
+        icon: "🧊",
+        appearance: "Zmrzlá kostka ledu (Frozen Ice Cube) 🧊",
+        title: "🤖 ROBOTÍ KLETBA (+100 bodů)",
+        desc: "Dostaneš +100 bodů a vybereš jeden tým – další 2 kola musí mluvit a hýbat se v lavici jako ROBOTI (jinak -50 za chybu)!",
+        category: "curse",
+        harmful: false,
+        shortTag: "🤖 Robot",
+        effect: "curseOther",
+        bonus: 100,
+        curseType: "robot",
+        curseIcon: "🤖",
+        curseLabel: "Robot"
+      },
+      {
+        id: 9,
+        icon: "🪵",
+        appearance: "Těžká ošklivá dřevěná bedna (Ugly Wooden Crate) 🪵",
+        title: "SUPER JACKPOT! (× 2)",
+        desc: "Tvé aktuální skóre se ZDVOJNÁSOBÍ (× 2)! (V mínusu se zdvojnásobí dluh!)",
+        category: "good",
+        harmful: false,
+        shortTag: "✨ × 2",
+        effect: "doubleScore"
+      },
+      {
+        id: 10,
+        icon: "🎅",
+        appearance: "Podepsáno osobně od Santy (Signed by Santa) 🎅",
+        title: "PADĚLEK! Přestrojený Grinch",
+        desc: "Byl to přestrojený Grinch: -350 bodů!",
+        category: "trap",
+        harmful: true,
+        shortTag: "😈 -350",
+        effect: "points",
+        amount: -350
+      },
+      {
+        id: 11,
+        icon: "🎵",
+        appearance: "Zpívající vánoční krabička (Singing Music Box) 🎵",
+        title: "VÁNOČNÍ CHARITA!",
+        desc: "Musíš darovat 250 bodů ze svého týmu na POSLEDNÍM místě! (Když jsi poslední, dostaneš +250 od Santy.)",
+        category: "chaos",
+        harmful: true,
+        shortTag: "💝 Charita",
+        effect: "charity"
+      },
+      {
+        id: 12,
+        icon: "🖤",
+        appearance: "Tajemný černý pytel (Mystery Black Bag) 🖤",
+        title: "ROBIN HOOD!",
+        desc: "Sebereš 150 bodů od KAŽDÉHO soupeře (při 4 týmech celkem +450 bodů pro tebe)!",
+        category: "good",
+        harmful: false,
+        shortTag: "🏹 Robin Hood",
+        effect: "robinHood"
+      },
+      {
+        id: 13,
+        icon: "⭐",
+        appearance: "Třpytivá hvězdná krabice (Glittery Star Box) ⭐",
+        title: "NOČNÍ MŮRA! Výměna s posledním",
+        desc: "Vyměň si CELÉ skóre s POSLEDNÍM týmem! (Pokud jsi poslední, dostaneš +100 bolestné.)",
+        category: "trap",
+        harmful: true,
+        shortTag: "😱 Swap Last",
+        effect: "swapLast"
+      },
+      {
+        id: 14,
+        icon: "🍪",
+        appearance: "Rozjedená krabice od sušenek (Half-Eaten Cookies) 🍪",
+        title: "KOUZLO SKŘÍTKŮ!",
+        desc: "Kouzlo skřítků: +400 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "🧝 +400",
+        effect: "points",
+        amount: 400
+      },
+      {
+        id: 15,
+        icon: "🔒",
+        appearance: "Zamčený železný trezor (Locked Iron Safe) 🔒",
+        title: "ČERTOVSKÁ DAŇ!",
+        desc: "V trezoru je jen účet za uhlí: -250 bodů!",
+        category: "trap",
+        harmful: true,
+        shortTag: "🔥 -250",
+        effect: "points",
+        amount: -250
+      },
+      {
+        id: 16,
+        icon: "📦",
+        appearance: "Roztrhaná mokrá krabice (Wet Broken Box) 📦",
+        title: "ZLATÝ LÍSTEK!",
+        desc: "Královský dárek: +600 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "🎫 +600",
+        effect: "points",
+        amount: 600
+      },
+      {
+        id: 17,
+        icon: "⚠️",
+        appearance: "Krabice s nápisem „NEOTVÍRAT!“ (DO NOT OPEN!) ⚠️",
+        title: "🌪️ VÁNOČNÍ KOLOTOČ DOPRAVA!",
+        desc: "Všechny týmy si posunou celé skóre o 1 místo doprava (A → B → C → D → A)!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🌪️ Kolotoč →",
+        effect: "carouselRight"
+      },
+      {
+        id: 18,
+        icon: "🦠",
+        appearance: "Zelený dárek politý slizem (Green Slimy Gift) 🦠",
+        title: "🎅 KLETBA „HO-HO-HO!“ (+150 bodů)",
+        desc: "Dostaneš +150 bodů a vybereš libovolný tým – další 2 kola musí za KAŽDOU svou větou nahlas říct „HO-HO-HO!“ (jinak -50)!",
+        category: "curse",
+        harmful: false,
+        shortTag: "🎅 Ho-Ho-Ho",
+        effect: "curseOther",
+        bonus: 150,
+        curseType: "hohoho",
+        curseIcon: "🎅",
+        curseLabel: "Ho-Ho-Ho"
+      },
+      {
+        id: 19,
+        icon: "💍",
+        appearance: "Luxusní krabička na šperky (Luxury Jewelry Box) 💍",
+        title: "🐭 MYŠÍ KLETBA (-150 bodů)",
+        desc: "Majitel krabice ztrácí -150 bodů A další 2 kola musí oba hráči mluvit pištivým hlasem jako MYŠI!",
+        category: "curse",
+        harmful: true,
+        shortTag: "🐭 Myš -150",
+        effect: "mouseCurseSelf"
+      },
+      {
+        id: 20,
+        icon: "🥪",
+        appearance: "Plesnivý vánoční sendvič (Old Cheese Sandwich) 🥪",
+        title: "SKRYTÝ POKLAD!",
+        desc: "Pod sýrem byla zlatá cihla: +500 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "🏆 +500",
+        effect: "points",
+        amount: 500
+      },
+      {
+        id: 21,
+        icon: "❓",
+        appearance: "Krabice s velkým otazníkem (Mystery Box) ❓",
+        title: "⚔️ DUEL O BODY!",
+        desc: "Vyber si soupeře – zahrajte si Rock, Paper, Scissors na 1 vítězné kolo. Vítěz bere poraženému 300 bodů!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "⚔️ Duel 300",
+        effect: "duel"
+      },
+      {
+        id: 22,
+        icon: "❄️",
+        appearance: "Bílý chlupatý pytlík (Fluffy White Bag) ❄️",
+        title: "🛡️ SNĚHOVÝ ŠTÍT (+200 bodů)",
+        desc: "Dostaneš +200 bodů + Kouzelný štít (1× za hru odrazíš jakoukoliv past, krádež nebo výměnu skóre zpět na soupeře)!",
+        category: "shield",
+        harmful: false,
+        shortTag: "🛡️ +200 & Štít",
+        effect: "shieldBonus",
+        amount: 200
+      },
+      {
+        id: 23,
+        icon: "🔔",
+        appearance: "Krabice hrající rolničky (Jingle Bells Box) 🔔",
+        title: "🎤 PĚVECKÁ VÝZVA (+300 / -100)",
+        desc: "Body (+300) jsou tvoje, ALE jen pokud vaše dvojice hned teď zazpívá 5 vteřin „Jingle Bells“ nebo „We Wish You a Merry Christmas“! (Odmítnutí = -100 bodů!)",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🎤 Zpěv",
+        effect: "singing"
+      },
+      {
+        id: 24,
+        icon: "📜",
+        appearance: "Tajná obálka ze Severního pólu (Top Secret Letter) 📜",
+        title: "⚖️ VÁNOČNÍ SPRAVEDLNOST!",
+        desc: "Všem týmům nad 600 bodů Grinch sebere -250 bodů, a všem týmům pod 600 bodů Santa přidá +250 bodů!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "⚖️ Spravedlnost",
+        effect: "justice"
+      },
+      {
+        id: 25,
+        icon: "😊",
+        appearance: "Krabice polepená usměvavými smajlíky (Happy Stickers) 😊",
+        title: "GRINCHŮV VTÍPEK!",
+        desc: "-200 bodů – uvnitř je jen papírek s velkým nápisem „HAHA!“",
+        category: "trap",
+        harmful: true,
+        shortTag: "😜 -200",
+        effect: "points",
+        amount: -200
+      },
+      {
+        id: 26,
+        icon: "🪣",
+        appearance: "Starý zrezivělý kbelík (Old Rusty Bucket) 🪣",
+        title: "POKLAD Z PŮDY!",
+        desc: "Uvnitř je pytlík zlaťáků: +450 bodů!",
+        category: "good",
+        harmful: false,
+        shortTag: "🪙 +450",
+        effect: "points",
+        amount: 450
+      },
+      {
+        id: 27,
+        icon: "⚠️",
+        appearance: "Krabice s nápisem „KŘEHKÉ!“ (Box saying „FRAGILE!“) ⚠️",
+        title: "🌪️ VÁNOČNÍ KOLOTOČ DOLEVA!",
+        desc: "Všechny týmy si posunou celé skóre o 1 místo doleva (A ← B ← C ← D ← A)!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🌪️ Kolotoč ←",
+        effect: "carouselLeft"
+      },
+      {
+        id: 28,
+        icon: "🍪",
+        appearance: "Voňavá krabička od perníčků (Gingerbread Box) 🍪",
+        title: "🛡️ ANDĚLSKÝ ŠTÍT (+150 bodů)",
+        desc: "Dostaneš +150 bodů + druhý Kouzelný štít ve hře (1× zablokuje a odrazí jakoukoliv past nebo krádež)!",
+        category: "shield",
+        harmful: false,
+        shortTag: "🛡️ +150 & Štít",
+        effect: "shieldBonus",
+        amount: 150
+      },
+      {
+        id: 29,
+        icon: "🟣",
+        appearance: "Obří fialový pytel (Giant Purple Sack) 🟣",
+        title: "🐸 ŽABÍ KLETBA (+200 bodů)",
+        desc: "Dostaneš +200 bodů a vybereš jeden tým – další 2 kola musí před každou svou odpovědí říct nahlas „KVAK-KVAK!“ (jinak -50 bodů)!",
+        category: "curse",
+        harmful: false,
+        shortTag: "🐸 Žába",
+        effect: "curseOther",
+        bonus: 200,
+        curseType: "frog",
+        curseIcon: "🐸",
+        curseLabel: "Žába"
+      },
+      {
+        id: 30,
+        icon: "💍",
+        appearance: "Malá černá krabička na prstýnek (Tiny Ring Box) 💍",
+        title: "VÝPADEK PROUDU!",
+        desc: "Zhasl celý vánoční stromek: VŠECHNY týmy (včetně tebe) ztrácí -150 bodů!",
+        category: "trap",
+        harmful: true,
+        shortTag: "⚡ Všichni -150",
+        effect: "allLose",
+        amount: -150
+      },
+      {
+        id: 31,
+        icon: "📰",
+        appearance: "Krabice zabalená ve starých novinách (Newspaper Box) 📰",
+        title: "VÁNOČNÍ PŘÁNÍ!",
+        desc: "Vyber jeden tým (můžeš i sebe), který dostane +400 bodů, a druhý tým, který ztratí -200 bodů!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🌠 +400 / -200",
+        effect: "christmasWish"
+      },
+      {
+        id: 32,
+        icon: "🌈",
+        appearance: "Zářící duhový balíček (Glowing Rainbow Package) 🌈",
+        title: "🎲 MEGA LOTERIE!",
+        desc: "Tipni si, jestli učitel za zády drží 1 nebo 2 prsty: správný tip = +700 bodů (absolutní rekord!), špatný tip = -350 bodů!",
+        category: "chaos",
+        harmful: false,
+        shortTag: "🎲 +700/-350",
+        effect: "megaLottery"
+      }
+    ];
+
+    /* ====================================================================
+       2. KOMPLETNÍ DATABÁZE 32 VÝZEV
+    ==================================================================== */
+    const CHALLENGES_DATA = [
+      { id: 1, type: "HÁDANKA #1", time: 45, prompt: "I have keys (klávesy/klíče), but I cannot open doors. I have a space (mezerník/prostor), but no room. What am I?", answer: "A KEYBOARD (klávesnice)" },
+      { id: 2, type: "JAPAN TRIVIA", time: 45, prompt: "In Japan, what famous fast food do millions of families eat for Christmas dinner?\nA) McDonald's burgers   B) KFC fried chicken   C) Domino's pizza", answer: "B) KFC fried chicken!" },
+      { id: 3, type: "LOGIC TRAP #1", time: 45, prompt: "A red house is made of red bricks (cihel). A blue house is made of blue bricks. What is a greenhouse (skleník) made of?", answer: "GLASS (sklo – ne zelené cihly!)" },
+      { id: 4, type: "ŠIFRA SKŘÍTKŮ", time: 45, prompt: "Vyluštěte zimní slovo: 19 – 14 – 15 – 23\n(Nápověda: A=1, E=5, J=10, O=15, T=20)", answer: "S – N – O – W (SNOW)" },
+      { id: 5, type: "TABOO #1", time: 45, prompt: "Popište ve 2–3 anglických větách slovo SNOWMAN!\n🚫 Zakázaná slova: snow, white, cold, winter.", answer: "Splněno bez porušení zakázaných slov." },
+      { id: 6, type: "MATEMATICKÝ CHYTÁK", time: 45, prompt: "Santa has 9 reindeers. All of them EXCEPT 3 (všichni kromě tří) run away to eat carrots. How many reindeers stay with Santa?", answer: "3 reindeers!" },
+      { id: 7, type: "VETŘELEC – HARD MODE", time: 45, prompt: "BAT – OWL – BUTTERFLY – PENGUIN.\nNajděte vetřelce a vysvětlete anglicky PROČ!", answer: "PENGUIN (It cannot fly!)" },
+      { id: 8, type: "FILMOVÁ HÁDANKA", time: 45, prompt: "I am an 8-year-old boy. My big family flies to Paris for Christmas and forgets me at home! Two silly thieves try to rob my house, and I stop them with crazy traps. What is my name (or the English name of the movie)?", answer: "KEVIN / HOME ALONE" },
+      { id: 9, type: "AUSTRALIA TRIVIA", time: 45, prompt: "In Australia, Christmas is on December 25th. What do many families do on Christmas Day?\nA) Go skiing   B) Have a barbecue on the beach   C) Build igloos", answer: "B) Have a barbecue on the beach!" },
+      { id: 10, type: "HÁDANKA #2", time: 45, prompt: "What gets wetter and wetter (mokřejší a mokřejší) the more it dries (čím víc suší)?", answer: "A TOWEL (ručník)" },
+      { id: 11, type: "TABOO #2", time: 45, prompt: "Popište anglicky SANTA CLAUS!\n🚫 Zakázaná slova: red, Christmas, presents, Ho-Ho-Ho.", answer: "Splněno bez porušení zakázaných slov." },
+      { id: 12, type: "UKRAINE TRIVIA", time: 45, prompt: "In Ukraine, people put a strange decoration on their Christmas tree for good luck. What is it?\nA) A rubber duck   B) A fake spider web (pavučina)   C) A plastic banana", answer: "B) A fake spider web!" },
+      { id: 13, type: "20-SECOND SPRINT #1", time: 20, prompt: "Vyhrkněte 6 anglických slov na písmeno 'S' (žádná jména lidí!).", answer: "6 platných slov v limitu (např. snow, sun, snake, school, sock, star)." },
+      { id: 14, type: "LOGIC TRAP #2", time: 45, prompt: "You are in a cold, dark cabin in winter. You have ONLY ONE match (zápalku). Inside, there is a candle, a fireplace (krb), and an oil lamp. What do you light FIRST?", answer: "THE MATCH! (Zápalku!)" },
+      { id: 15, type: "POZPÁTKU #1", time: 30, prompt: "Přečtěte správně obě vánoční slova napsaná pozpátku:\nT N E S E R P   a   R E E D N I E R", answer: "PRESENT a REINDEER" },
+      { id: 16, type: "SPELLINGOVÁ NOČNÍ MŮRA", time: 45, prompt: "Napište na papír 100 % bez jediné chyby obě slova, která učitel nadiktuje!", answer: "Slova k nadiktování: WEDNESDAY a CHOCOLATE" },
+      { id: 17, type: "LOGIC TRAP #3", time: 45, prompt: "Listen carefully! YOU are the driver of Santa's sleigh. At the first stop, 5 elves get on. At the second stop, 2 elves get off and 3 snowmen get on. At the third stop, 1 penguin gets on. Quick question: What is the NAME of the sleigh driver?", answer: "JMÉNO ŽÁKA / JEJICH TÝMU! („YOU are the driver!“)" },
+      { id: 18, type: "HÁDANKA #3", time: 45, prompt: "What has a face and two hands, but no arms and no legs?", answer: "A CLOCK / A WATCH (hodiny / hodinky)" },
+      { id: 19, type: "VENEZUELA TRIVIA", time: 45, prompt: "In Caracas (Venezuela), how do people travel to church on Christmas morning? The police even close the streets for them!\nA) On roller skates (kolečkové brusle)   B) On elephants   C) On surfboards", answer: "A) On roller skates!" },
+      { id: 20, type: "TABOO #3", time: 45, prompt: "Popište anglicky CHRISTMAS TREE!\n🚫 Zakázaná slova: green, tree, presents, star.", answer: "Splněno bez porušení zakázaných slov." },
+      { id: 21, type: "DVĚ LŽI A JEDNA PRAVDA #1", time: 45, prompt: "Které jediné tvrzení je PRAVDA?\nA) Polar bears live in Antarctica with penguins.\nB) A reindeer's nose can really turn red in extreme cold.\nC) Snowflakes always have 8 sides.", answer: "B! (Sobi mají v čumáku hustou síť cév, v mrazu zčervená.)" },
+      { id: 22, type: "SLOVNÍ ŽEBŘÍK S-A-N-T-A", time: 25, prompt: "Řekněte 5 anglických slov, která začínají přesně po sobě písmeny slova S – A – N – T – A!", answer: "5 platných slov v pořadí S-A-N-T-A." },
+      { id: 23, type: "SLOVA VE SLOVĚ", time: 45, prompt: "Z písmen slova  S N O W F L A K E  složte 4 různá kratší anglická slova!", answer: "4 platná slova (např. snow, now, owl, lake, snake, wolf, slow, nose, one, fake, fan, elf)." },
+      { id: 24, type: "HÁDANKA #4", time: 45, prompt: "The more of me there is, the less you can see. What am I? (Čím víc mě je, tím míň vidíš.)", answer: "DARKNESS / THE DARK (tma)" },
+      { id: 25, type: "NORWAY TRIVIA", time: 45, prompt: "In Norway, people hide ONE thing from their house on Christmas Eve so witches (čarodějnice) cannot steal it and fly away! What do they hide?\nA) Their shoes   B) Their brooms (košťata)   C) Their TV remotes", answer: "B) Their brooms (košťata)!" },
+      { id: 26, type: "HÁDANKA #5", time: 45, prompt: "I fall down from the sky, I am white, I never get hurt when I hit the ground, and I disappear when the sun comes out. What am I?", answer: "SNOW / A SNOWFLAKE (sníh / sněhová vločka)" },
+      { id: 27, type: "LOGIC TRAP #4", time: 45, prompt: "What goes UP (jde nahoru) and NEVER comes DOWN (nikdy nejde dolů)?", answer: "YOUR AGE! (Tvůj věk! — Nápověda pro učitele: Every year on your birthday, it goes up by 1!)" },
+      { id: 28, type: "TABOO #4", time: 45, prompt: "Popište ve 2–3 anglických větách slovo REINDEER (sob)!\n🚫 Zakázaná slova: Rudolph, nose, Santa, red.", answer: "Splněno bez porušení zakázaných slov." },
+      { id: 29, type: "20-SECOND SPRINT #2", time: 20, prompt: "Vyhrkněte 6 věcí k jídlu nebo pití (foods or drinks), které začínají na písmeno 'C' nebo 'B' (smíte obě písmena kombinovat)!", answer: "6 platných slov (cake, candy, chocolate, cookie, carrot, cheese, banana, bread, burger, butter, cola...)." },
+      { id: 30, type: "POZPÁTKU #2", time: 30, prompt: "Přečtěte správně obě zimní slova napsaná pozpátku:\nN A M W O N S   a   R E B M E C E D", answer: "SNOWMAN a DECEMBER" },
+      { id: 31, type: "DVĚ LŽI A JEDNA PRAVDA #2", time: 45, prompt: "Které jediné tvrzení je PRAVDA?\nA) Male reindeers lose their antlers (parohy) before Christmas, so Santa's flying reindeers with antlers are probably GIRLS!\nB) Antarctica is the hottest continent on Earth.\nC) A snowman can live for ten years in the Sahara Desert.", answer: "A! (Samci shazují parohy na podzim, samice si je nechávají přes zimu!)" },
+      { id: 32, type: "BOSS RIDDLE", time: 45, prompt: "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?", answer: "A MAP! (Mapa!)" }
+    ];
+
+    /* ====================================================================
+       3. WEB AUDIO API (ZVUKOVÉ EFEKTY BEZ KOLED)
+    ==================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function canPlay() {
+        return state && state.soundEnabled && !!getCtx();
+      }
+      function tone(freq, duration, type = 'sine', vol = 0.16, delay = 0) {
+        if (!canPlay()) return;
+        const c = getCtx();
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      return {
+        tick() {
+          tone(880, 0.07, 'square', 0.11, 0);
+        },
+        buzzer() {
+          tone(160, 0.35, 'sawtooth', 0.2, 0);
+          tone(125, 0.4, 'sawtooth', 0.2, 0.12);
+        },
+        jackpot() {
+          // Festive sleigh-bell / chime arpeggio
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            tone(f, 0.28, 'triangle', 0.18, i * 0.07);
+            tone(f * 2, 0.15, 'sine', 0.06, i * 0.07);
+          });
+        },
+        trap() {
+          // Explosion + mischievous Grinch descending laugh
+          tone(110, 0.45, 'sawtooth', 0.24, 0);
+          tone(75, 0.5, 'square', 0.2, 0.06);
+          [420, 360, 310, 260, 200].forEach((f, i) => {
+            tone(f, 0.11, 'sawtooth', 0.12, 0.22 + i * 0.09);
+          });
+        },
+        shield() {
+          // Magical crystalline deflection
+          [440, 660, 880, 1320, 1760].forEach((f, i) => {
+            tone(f, 0.22, 'sine', 0.16, i * 0.045);
+          });
+        },
+        swirl() {
+          if (!canPlay()) return;
+          const c = getCtx();
+          const t = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(920, t + 0.32);
+          osc.frequency.exponentialRampToValueAtTime(300, t + 0.65);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.72);
+        },
+        gavel() {
+          tone(180, 0.09, 'square', 0.26, 0);
+          tone(140, 0.1, 'triangle', 0.26, 0.18);
+          tone(120, 0.16, 'square', 0.28, 0.36);
+        },
+        midnightBells() {
+          // DING-DONG deep chimes
+          [587.33, 440, 587.33, 440].forEach((f, i) => {
+            const d = i * 0.45;
+            tone(f, 0.9, 'sine', 0.22, d);
+            tone(f * 2, 0.5, 'triangle', 0.08, d);
+          });
+        },
+        fanfare() {
+          const notes = [
+            { f: 523.25, d: 0.15, t: 0 },
+            { f: 523.25, d: 0.15, t: 0.16 },
+            { f: 523.25, d: 0.15, t: 0.32 },
+            { f: 659.25, d: 0.35, t: 0.48 },
+            { f: 587.33, d: 0.18, t: 0.85 },
+            { f: 659.25, d: 0.18, t: 1.05 },
+            { f: 783.99, d: 0.75, t: 1.25 },
+            { f: 1046.5, d: 0.85, t: 1.25 }
+          ];
+          notes.forEach(n => tone(n.f, n.d, 'triangle', 0.2, n.t));
+        },
+        hint() {
+          tone(660, 0.14, 'sine', 0.15, 0);
+          tone(990, 0.22, 'sine', 0.15, 0.11);
+        }
+      };
+    })();
+
+    /* ====================================================================
+       4. SNOW & CONFETTI CANVASES
+    ==================================================================== */
+    const SnowEngine = (() => {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+      let rafId = null;
+      let running = false;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      function initFlakes() {
+        flakes = Array.from({ length: 75 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.8 + 1.2,
+          vy: Math.random() * 0.9 + 0.35,
+          vx: Math.random() * 0.6 - 0.3,
+          a: Math.random() * 0.55 + 0.25
+        }));
+      }
+      function loop() {
+        if (!running) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > canvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = canvas.width + 6;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      initFlakes();
+
+      return {
+        setEnabled(on) {
+          running = on;
+          if (on) {
+            if (!rafId) loop();
+          } else {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+      };
+    })();
+
+    const ConfettiEngine = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let pieces = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch() {
+        const colors = ['#D62828', '#1B7A43', '#F4B400', '#38BDF8', '#FFFFFF', '#A855F7'];
+        pieces = Array.from({ length: 160 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 300,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          vy: Math.random() * 3.2 + 2.2,
+          vx: Math.random() * 3 - 1.5,
+          rot: Math.random() * 360,
+          vr: Math.random() * 8 - 4,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        if (rafId) cancelAnimationFrame(rafId);
+        let frames = 0;
+        function step() {
+          frames++;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (frames < 260) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            rafId = null;
+          }
+        }
+        step();
+      }
+      return { launch };
+    })();
+
+    /* ====================================================================
+       5. STAV HRY & LOCALSTORAGE
+    ==================================================================== */
+    const STORAGE_KEY = 'unfair_christmas_mega_chaos_v1';
+    const DEFAULT_TEAM_NAMES = ['Team A', 'Team B', 'Team C', 'Team D', 'Team E', 'Team F'];
+
+    let state = null;
+    let activeTimers = [];
+    let lobbyTeamCount = 4;
+    let lobbyTeamNames = ['Team A', 'Team B', 'Team C', 'Team D', 'Team E', 'Team F'];
+    let lobbyShuffle = false;
+
+    // Runtime round state (ephemeral during active turn)
+    let roundCtx = {
+      active: false,
+      step: 0, // 1=challenge, 2=steal, 3=pickBox, 4=boxOpened, 6=reveal
+      turnTeamIdx: 0,
+      winnerTeamIdx: 0,
+      challengeId: null,
+      slotIdx: null,
+      boxObj: null,
+      decision: null, // 'keep' | 'gift'
+      recipientIdx: null,
+      attackerIdx: null,
+      keyVisible: false,
+      xrayActive: false,
+      chaosDone: false,
+      effectResolved: false,
+      resultLines: []
+    };
+
+    // Runtime auction state
+    let auctionCtx = {
+      currentBid: 100,
+      hasBid: false,
+      leaderIdx: null
+    };
+
+    function createFreshState(names, shuffle) {
+      const order = Array.from({ length: 32 }, (_, i) => i + 1);
+      if (shuffle) {
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [order[i], order[j]] = [order[j], order[i]];
+        }
+      }
+      return {
+        phase: 'game',
+        teams: names.map((name, idx) => ({
+          id: idx,
+          name: name.trim() || DEFAULT_TEAM_NAMES[idx],
+          score: 500,
+          turnsPlayed: 0,
+          hintUsed: false,
+          shields: 0,
+          hasXray: false,
+          curses: []
+        })),
+        currentTurnIndex: 0,
+        totalTurns: 0,
+        boxOrder: order,
+        openedBoxes: {}, // slotIndex (0..31) -> { boxId, icon, ownerName, shortTag }
+        usedChallenges: [],
+        soundEnabled: true,
+        snowEnabled: true,
+        shuffleBoxes: shuffle,
+        finale: {
+          bets: {},
+          hidden: true,
+          results: {}
+        }
+      };
+    }
+
+    function saveState() {
+      if (state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('localStorage save failed', e);
+        }
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.teams) && parsed.teams.length >= 2) {
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('localStorage load failed', e);
+      }
+      return null;
+    }
+
+    function stopAllTimers() {
+      activeTimers.forEach(id => clearInterval(id));
+      activeTimers = [];
+    }
+
+    function showToast(msg) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2900);
+    }
+
+    /* ====================================================================
+       6. FÁZE 1: LOBBY RENDERING & LOGIKA
+    ==================================================================== */
+    function renderLobby() {
+      stopAllTimers();
+      closeModal();
+      document.getElementById('lobby-view').classList.remove('hidden');
+      document.getElementById('game-view').classList.add('hidden');
+
+      const countContainer = document.getElementById('team-count-buttons');
+      countContainer.innerHTML = '';
+      for (let n = 2; n <= 6; n++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'team-count-btn' + (n === lobbyTeamCount ? ' active' : '');
+        b.textContent = n;
+        b.onclick = () => {
+          lobbyTeamCount = n;
+          renderLobby();
+        };
+        countContainer.appendChild(b);
+      }
+
+      const inputsWrap = document.getElementById('lobby-teams-inputs');
+      inputsWrap.innerHTML = '';
+      for (let i = 0; i < lobbyTeamCount; i++) {
+        const box = document.createElement('div');
+        box.className = 'lobby-team-input-box';
+        box.innerHTML = `
+          <label for="lobby-team-${i}">Dvojice / Tým #${i + 1}</label>
+          <input id="lobby-team-${i}" type="text" maxlength="24" value="${escapeHtml(lobbyTeamNames[i] || DEFAULT_TEAM_NAMES[i])}" />
+        `;
+        const inp = box.querySelector('input');
+        inp.addEventListener('input', e => {
+          lobbyTeamNames[i] = e.target.value;
+        });
+        inputsWrap.appendChild(box);
+      }
+
+      document.getElementById('order-fixed-btn').classList.toggle('active', !lobbyShuffle);
+      document.getElementById('order-shuffle-btn').classList.toggle('active', lobbyShuffle);
+    }
+
+    function setShuffleMode(val) {
+      lobbyShuffle = val;
+      renderLobby();
+    }
+
+    function startGameFromLobby() {
+      const names = [];
+      for (let i = 0; i < lobbyTeamCount; i++) {
+        const inp = document.getElementById(`lobby-team-${i}`);
+        names.push((inp ? inp.value : lobbyTeamNames[i]) || DEFAULT_TEAM_NAMES[i]);
+      }
+      state = createFreshState(names, lobbyShuffle);
+      saveState();
+      SnowEngine.setEnabled(state.snowEnabled);
+      SoundFX.jackpot();
+      renderGame();
+    }
+
+    function confirmResetToLobby() {
+      if (confirm('Opravdu chceš ukončit rozehranou hru a vrátit se do úvodního Lobby?')) {
+        stopAllTimers();
+        roundCtx.active = false;
+        roundCtx.step = 0;
+        localStorage.removeItem(STORAGE_KEY);
+        if (state && state.teams) {
+          lobbyTeamCount = state.teams.length;
+          state.teams.forEach((t, i) => { lobbyTeamNames[i] = t.name; });
+          lobbyShuffle = !!state.shuffleBoxes;
+        }
+        state = null;
+        renderLobby();
+      }
+    }
+
+    /* ====================================================================
+       7. FÁZE 2: HLAVNÍ OBRAZOVKA (SKÓRE, KLETBY, MŘÍŽKA 32 KRABIC)
+    ==================================================================== */
+    function renderGame() {
+      if (!state) return renderLobby();
+      document.getElementById('lobby-view').classList.add('hidden');
+      document.getElementById('game-view').classList.remove('hidden');
+
+      // Toggles
+      document.getElementById('sound-toggle-btn').textContent = state.soundEnabled ? '🔊 Zvuky' : '🔇 Zvuky';
+      document.getElementById('snow-toggle-btn').textContent = state.snowEnabled ? '❄️ Sníh Zap' : '❄️ Sníh Vyp';
+      SnowEngine.setEnabled(state.snowEnabled);
+
+      // Fairness indicator
+      const turnsList = state.teams.map(t => t.turnsPlayed);
+      const allEqual = turnsList.every(v => v === turnsList[0]);
+      const fairEl = document.getElementById('fairness-indicator');
+      if (allEqual) {
+        fairEl.className = 'fairness-pill tabular';
+        fairEl.textContent = `Tah ${state.totalTurns} — Všech ${state.teams.length} týmů má ${turnsList[0]} ${czPlural(turnsList[0], 'tah', 'tahy', 'tahů')} ✅`;
+      } else {
+        fairEl.className = 'fairness-pill uneven tabular';
+        const breakdown = state.teams.map(t => `${t.name}: ${t.turnsPlayed}`).join(' • ');
+        fairEl.textContent = `Tah ${state.totalTurns} — Kola: ${breakdown}`;
+      }
+
+      // Leader calculation
+      const maxScore = Math.max(...state.teams.map(t => t.score));
+      const allSameScore = state.teams.every(t => t.score === maxScore);
+
+      // Render Teams Board
+      const board = document.getElementById('teams-board');
+      board.innerHTML = '';
+      state.teams.forEach((team, idx) => {
+        const isTurn = idx === state.currentTurnIndex;
+        const hasCurse = team.curses && team.curses.length > 0;
+        const card = document.createElement('div');
+        card.className = `team-card${isTurn ? ' active-turn' : ''}${hasCurse ? ' has-curse' : ''}`;
+        card.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          state.currentTurnIndex = idx;
+          saveState();
+          renderGame();
+        };
+
+        const scoreClass = team.score < 0 ? 'negative' : (!allSameScore && team.score === maxScore ? 'leader' : '');
+
+        let statusHtml = `
+          <span class="status-chip chip-hint ${team.hintUsed ? 'used' : ''}" title="Santa's Hint (1× za hru)">
+            🎅 Hint${team.hintUsed ? ' ✓' : ''}
+          </span>
+        `;
+        if (team.shields > 0) {
+          statusHtml += `<span class="status-chip chip-shield">🛡️ Štít (${team.shields})</span>`;
+        }
+        if (team.hasXray) {
+          statusHtml += `<span class="status-chip chip-xray">🕶️ X-Ray</span>`;
+        }
+        if (hasCurse) {
+          team.curses.forEach(c => {
+            statusHtml += `<span class="status-chip chip-curse">${c.icon} ${escapeHtml(c.label)} (${c.turnsLeft} ${czPlural(c.turnsLeft, 'kolo', 'kola', 'kol')})</span>`;
+          });
+        }
+        statusHtml += `<span class="status-chip chip-turns tabular">${team.turnsPlayed} ${czPlural(team.turnsPlayed, 'tah', 'tahy', 'tahů')}</span>`;
+
+        const curseBtnHtml = hasCurse
+          ? `<div class="curse-penalty-row">
+               <button type="button" class="curse-penalty-btn" onclick="penalizeCurse(${idx})">
+                 🚨 Porušili kletbu! (-50 b.)
+               </button>
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="team-header">
+            <div class="team-name" title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</div>
+            ${isTurn ? '<span class="turn-badge">👉 NA TAHU</span>' : ''}
+          </div>
+          <div class="team-score-row">
+            <div class="team-score tabular ${scoreClass}">${team.score} <span style="font-size:0.55em; opacity:0.8;">b.</span></div>
+            <div class="score-adjust">
+              <button type="button" class="adj-btn" onclick="adjustScore(${idx}, 50)">+50</button>
+              <button type="button" class="adj-btn" onclick="adjustScore(${idx}, -50)">-50</button>
+            </div>
+          </div>
+          <div class="status-row">${statusHtml}</div>
+          ${curseBtnHtml}
+        `;
+        board.appendChild(card);
+      });
+
+      // Picking Banner
+      const banner = document.getElementById('picking-banner');
+      const grid = document.getElementById('boxes-grid');
+      if (roundCtx.active && roundCtx.step === 3) {
+        const winner = state.teams[roundCtx.winnerTeamIdx];
+        document.getElementById('picking-banner-text').textContent = `🎁 ${winner.name} vybírá krabici 1–32!`;
+        banner.classList.remove('hidden');
+        grid.classList.add('picking-mode');
+      } else {
+        banner.classList.add('hidden');
+        grid.classList.remove('picking-mode');
+      }
+
+      // Render 32 Boxes Grid
+      grid.innerHTML = '';
+      const bows = ['🎀', '🎄', '⭐', '❄️', '🔔', '🎁'];
+      for (let slot = 0; slot < 32; slot++) {
+        const displayNum = slot + 1;
+        const opened = state.openedBoxes[slot];
+        const cell = document.createElement('div');
+        if (opened) {
+          cell.className = 'gift-box opened';
+          cell.innerHTML = `
+            <span class="opened-num">${displayNum}</span>
+            <div class="opened-icon">${opened.icon}</div>
+            <div class="opened-owner">${escapeHtml(opened.ownerName)}</div>
+            <div class="opened-summary">${escapeHtml(opened.shortTag)}</div>
+          `;
+        } else {
+          cell.className = `gift-box gift-c${slot % 6}`;
+          cell.innerHTML = `
+            <span class="gift-bow">${bows[slot % bows.length]}</span>
+            <span class="gift-num tabular">${displayNum}</span>
+          `;
+          cell.onclick = () => onBoxClicked(slot);
+        }
+        grid.appendChild(cell);
+      }
+
+      // Challenge Launch Bar
+      const activeTeam = state.teams[state.currentTurnIndex];
+      const launchBtn = document.getElementById('launch-challenge-btn');
+      const remainingBoxes = 32 - Object.keys(state.openedBoxes).length;
+      if (remainingBoxes === 0) {
+        launchBtn.textContent = '🔔 Všechny krabice otevřeny! Spustit VELKÉ FINÁLE';
+        launchBtn.onclick = openFinaleModal;
+      } else {
+        launchBtn.textContent = `🧠 SPUSTIT VÝZVU PRO ${activeTeam.name.toUpperCase()}`;
+        launchBtn.onclick = launchNextChallenge;
+      }
+
+      // Populate manual challenge dropdown
+      const sel = document.getElementById('manual-challenge-select');
+      const prevVal = sel.value;
+      sel.innerHTML = '';
+      CHALLENGES_DATA.forEach(ch => {
+        const used = state.usedChallenges.includes(ch.id);
+        const opt = document.createElement('option');
+        opt.value = ch.id;
+        opt.textContent = `${used ? '✓ ' : ''}#${ch.id} ${ch.type} (${ch.time}s)`;
+        sel.appendChild(opt);
+      });
+      if (prevVal) {
+        sel.value = prevVal;
+      } else {
+        const nextUnused = CHALLENGES_DATA.find(c => !state.usedChallenges.includes(c.id));
+        if (nextUnused) sel.value = nextUnused.id;
+      }
+    }
+
+    function adjustScore(teamIdx, delta) {
+      state.teams[teamIdx].score += delta;
+      saveState();
+      renderGame();
+    }
+
+    function penalizeCurse(teamIdx) {
+      state.teams[teamIdx].score -= 50;
+      SoundFX.buzzer();
+      saveState();
+      renderGame();
+      showToast(`🚨 ${state.teams[teamIdx].name} porušili kletbu! -50 bodů!`);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      renderGame();
+    }
+
+    function toggleSnow() {
+      state.snowEnabled = !state.snowEnabled;
+      saveState();
+      renderGame();
+    }
+
+    function openSpeechModal() {
+      openModal(`
+        <div class="modal-header green-mode">
+          <h2>🎙️ Úvodní proslov pro děti</h2>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" style="font-size:1.12rem; line-height:1.65;">
+          <p style="margin-bottom:12px;"><strong>„Dneska máme úplně poslední hodinu před Vánoci, takže zavřete sešity, žádná gramatika, žádný stres!</strong> Dneska hrajeme <em>The Unfair Christmas Game: Mega Chaos Edition</em> — a jak už název napovídá, tahle hra <strong>NENÍ fér</strong>!“</p>
+          <p style="margin-bottom:12px;">„Každá dvojice začíná s <strong>500 body</strong>, ale pozor: můžete se dostat i hluboko do mínusu! V každém kole splníte krátkou anglickou výzvu. Pokud ji nezvládnete, ostatní týmy mají šanci na <strong>⚡ STEAL</strong> a ukradnou vám krabici!“</p>
+          <p style="margin-bottom:12px;">„Vítěz kola si vybere jednu ze <strong>32 tajemných vánočních krabic</strong>. Uvidíte ale jen to, <strong>jak krabice vypadá</strong> — a vzhled brutálně klame! Ostatní týmy mají <strong>15 vteřin chaosu</strong> na ukecávání a blafování. Pak se musíte rozhodnout: <strong>WE KEEP IT!</strong> nebo <strong>WE GIFT IT!</strong>“</p>
+          <p style="margin-bottom:18px;">„Každý tým má 1× za hru žolíka <strong>🎅 Santa's Hint</strong>, ve hře jsou schované <strong>🛡️ Kouzelné štíty</strong>, šílené <strong>kletby</strong> (-50 b. při porušení!), v poločase bude <strong>🕶️ Dražba Rentgenových brýlí</strong> a pět minut před koncem všechno rozhodne <strong>🔔 Půlnoční All-In Ruleta!</strong>“</p>
+          <div style="text-align:center;">
+            <button type="button" class="btn btn-green btn-lg" onclick="closeModal()">🎄 Zpět do hry</button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* ====================================================================
+       8. FÁZE 3: PRŮBĚH KOLA (KROKY 1–6)
+    ==================================================================== */
+    function launchNextChallenge() {
+      let next = CHALLENGES_DATA.find(c => !state.usedChallenges.includes(c.id));
+      if (!next) {
+        if (confirm('Všech 32 výzev už bylo odehráno! Chceš resetovat seznam výzev a začít znovu od #1?')) {
+          state.usedChallenges = [];
+          saveState();
+          next = CHALLENGES_DATA[0];
+        } else {
+          return;
+        }
+      }
+      startChallengeRound(next.id);
+    }
+
+    function launchSelectedChallenge() {
+      const sel = document.getElementById('manual-challenge-select');
+      const id = parseInt(sel.value, 10);
+      if (!isNaN(id)) startChallengeRound(id);
+    }
+
+    function startChallengeRound(challengeId) {
+      stopAllTimers();
+      roundCtx = {
+        active: true,
+        step: 1,
+        turnTeamIdx: state.currentTurnIndex,
+        winnerTeamIdx: state.currentTurnIndex,
+        challengeId: challengeId,
+        slotIdx: null,
+        boxObj: null,
+        decision: null,
+        recipientIdx: null,
+        attackerIdx: null,
+        keyVisible: false,
+        xrayActive: false,
+        chaosDone: false,
+        effectResolved: false,
+        resultLines: []
+      };
+      if (!state.usedChallenges.includes(challengeId)) {
+        state.usedChallenges.push(challengeId);
+        saveState();
+      }
+      renderChallengeModal();
+    }
+
+    function renderChallengeModal() {
+      stopAllTimers();
+      const ch = CHALLENGES_DATA.find(c => c.id === roundCtx.challengeId);
+      const team = state.teams[roundCtx.turnTeamIdx];
+
+      openModal(`
+        <div class="modal-header">
+          <h2>🧠 KROK 1: VÝZVA #${ch.id} — ${escapeHtml(team.name)}</h2>
+          <button type="button" class="modal-close" onclick="abortRoundModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="challenge-meta-row">
+            <span class="challenge-tag">🎄 ${escapeHtml(ch.type)} • ${ch.time} s</span>
+            <div id="challenge-timer-box" class="timer-box">
+              <span class="timer-digits tabular" id="challenge-timer-digits">${ch.time}s</span>
+              <button type="button" id="challenge-timer-toggle" class="btn btn-light btn-xs" onclick="toggleChallengeTimer()">⏸ Pauza</button>
+              <button type="button" class="btn btn-light btn-xs" onclick="resetChallengeTimer(${ch.time})">↺</button>
+            </div>
+          </div>
+
+          <div class="challenge-prompt-box">${escapeHtml(ch.prompt).replace(/\n/g, '<br>')}</div>
+
+          <div id="teacher-key-box" class="teacher-key-box ${roundCtx.keyVisible ? '' : 'hidden'}">
+            🔑 Klíč pro učitele: ${escapeHtml(ch.answer)}
+          </div>
+
+          <div class="modal-tools-row">
+            <button type="button" class="btn btn-red btn-sm" ${team.hintUsed ? 'disabled' : ''} onclick="useSantasHint()">
+              🎅 ${team.hintUsed ? "Santa's Hint už použit" : "Použít Santa's Hint (Žolík)"}
+            </button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="toggleTeacherKey()">
+              👁️ Klíč pro učitele
+            </button>
+            <button type="button" class="btn btn-light btn-sm" onclick="skipToAnotherChallenge()">
+              🔀 Přeskočit na jinou výzvu
+            </button>
+          </div>
+
+          <div class="modal-decision-row">
+            <button type="button" class="btn btn-green btn-lg" onclick="challengeSuccess()">
+              ✅ SPRÁVNĚ! (Vybrat krabici)
+            </button>
+            <button type="button" class="btn btn-red btn-lg" onclick="enterStealMode()">
+              ⚡ ŠPATNĚ / ČAS VYPRŠEL – STEAL!
+            </button>
+          </div>
+        </div>
+      `);
+
+      startChallengeCountdown(ch.time);
+    }
+
+    let challengeTimeLeft = 45;
+    let challengeTimerPaused = false;
+
+    function startChallengeCountdown(seconds) {
+      stopAllTimers();
+      challengeTimeLeft = seconds;
+      challengeTimerPaused = false;
+      updateChallengeTimerUI();
+
+      const id = setInterval(() => {
+        if (challengeTimerPaused) return;
+        challengeTimeLeft--;
+        if (challengeTimeLeft <= 5 && challengeTimeLeft > 0) {
+          SoundFX.tick();
+        }
+        updateChallengeTimerUI();
+        if (challengeTimeLeft <= 0) {
+          stopAllTimers();
+          SoundFX.buzzer();
+        }
+      }, 1000);
+      activeTimers.push(id);
+    }
+
+    function updateChallengeTimerUI() {
+      const digits = document.getElementById('challenge-timer-digits');
+      const box = document.getElementById('challenge-timer-box');
+      if (!digits || !box) return;
+      digits.textContent = `${Math.max(0, challengeTimeLeft)}s`;
+      box.classList.toggle('urgent', challengeTimeLeft <= 5);
+    }
+
+    function toggleChallengeTimer() {
+      challengeTimerPaused = !challengeTimerPaused;
+      const btn = document.getElementById('challenge-timer-toggle');
+      if (btn) btn.textContent = challengeTimerPaused ? '▶ Pokračovat' : '⏸ Pauza';
+    }
+
+    function resetChallengeTimer(seconds) {
+      startChallengeCountdown(seconds);
+    }
+
+    function toggleTeacherKey() {
+      roundCtx.keyVisible = !roundCtx.keyVisible;
+      const box = document.getElementById('teacher-key-box');
+      if (box) box.classList.toggle('hidden', !roundCtx.keyVisible);
+    }
+
+    function useSantasHint() {
+      const team = state.teams[roundCtx.turnTeamIdx];
+      if (team.hintUsed) return;
+      team.hintUsed = true;
+      SoundFX.hint();
+      saveState();
+      renderGame();
+      renderChallengeModal();
+      showToast(`🎅 ${team.name} použili žolíka Santa's Hint! Učitel může napovědět.`);
+    }
+
+    function skipToAnotherChallenge() {
+      stopAllTimers();
+      const unused = CHALLENGES_DATA.filter(c => !state.usedChallenges.includes(c.id));
+      let next;
+      if (unused.length > 0) {
+        next = unused[Math.floor(Math.random() * unused.length)];
+      } else {
+        const others = CHALLENGES_DATA.filter(c => c.id !== roundCtx.challengeId);
+        next = others[Math.floor(Math.random() * others.length)];
+      }
+      roundCtx.challengeId = next.id;
+      roundCtx.keyVisible = false;
+      if (!state.usedChallenges.includes(next.id)) {
+        state.usedChallenges.push(next.id);
+        saveState();
+      }
+      renderChallengeModal();
+    }
+
+    function challengeSuccess() {
+      stopAllTimers();
+      SoundFX.jackpot();
+      roundCtx.winnerTeamIdx = roundCtx.turnTeamIdx;
+      enterBoxPickingStep();
+    }
+
+    /* KROK 2: STEAL! */
+    function enterStealMode() {
+      stopAllTimers();
+      SoundFX.buzzer();
+      roundCtx.step = 2;
+      roundCtx.keyVisible = false;
+      const ch = CHALLENGES_DATA.find(c => c.id === roundCtx.challengeId);
+
+      const stealButtons = state.teams
+        .map((t, idx) => idx === roundCtx.turnTeamIdx ? '' : `
+          <button type="button" class="btn btn-gold btn-lg" onclick="stealWinner(${idx})">
+            ⚡ ${escapeHtml(t.name)} UKRADLI KRABICI!
+          </button>
+        `)
+        .join('');
+
+      openModal(`
+        <div class="modal-header steal-mode">
+          <h2>⚡ STEAL! ŠANCE PRO OSTATNÍ TÝMY!</h2>
+          <button type="button" class="modal-close" onclick="abortRoundModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="challenge-prompt-box" style="font-size:clamp(1.1rem, 2vw, 1.55rem); margin-bottom:16px;">
+            ${escapeHtml(ch.prompt).replace(/\n/g, '<br>')}
+          </div>
+
+          <div id="steal-key-box" class="teacher-key-box hidden">
+            🔑 Správná odpověď: ${escapeHtml(ch.answer)}
+          </div>
+
+          <div class="steal-panel">
+            <h3>⚡ Který tým odpověděl nejrychleji správně?</h3>
+            <div class="steal-teams-grid">${stealButtons}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px;">
+              <button type="button" class="btn btn-light btn-sm" onclick="document.getElementById('steal-key-box').classList.toggle('hidden')">
+                👁️ Klíč pro učitele
+              </button>
+              <button type="button" class="btn btn-red" onclick="nobodyKnewAnswer()">
+                ❌ Nikdo nevěděl (Ukázat odpověď a další tah)
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function stealWinner(idx) {
+      stopAllTimers();
+      SoundFX.jackpot();
+      roundCtx.winnerTeamIdx = idx;
+      enterBoxPickingStep();
+    }
+
+    function nobodyKnewAnswer() {
+      stopAllTimers();
+      const ch = CHALLENGES_DATA.find(c => c.id === roundCtx.challengeId);
+      openModal(`
+        <div class="modal-header">
+          <h2>❌ Nikdo nevěděl — Správná odpověď</h2>
+          <button type="button" class="modal-close" onclick="finishTurnAndAdvance()">✕</button>
+        </div>
+        <div class="modal-body" style="text-align:center;">
+          <div class="teacher-key-box" style="font-size:1.35rem; padding:22px;">
+            🔑 ${escapeHtml(ch.answer)}
+          </div>
+          <p style="color:var(--slate-700); font-weight:700; margin-bottom:20px;">
+            Krabice zůstávají zavřené. Tah přechází na další tým!
+          </p>
+          <button type="button" class="btn btn-green btn-lg" onclick="finishTurnAndAdvance()">
+            ➡ Další tah
+          </button>
+        </div>
+      `);
+    }
+
+    /* KROK 3: VÝBĚR KRABICE NA MŘÍŽCE */
+    function enterBoxPickingStep() {
+      stopAllTimers();
+      closeModal();
+      roundCtx.step = 3;
+      renderGame();
+      document.getElementById('picking-banner').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelPickingMode() {
+      roundCtx.active = false;
+      roundCtx.step = 0;
+      renderGame();
+    }
+
+    function onBoxClicked(slotIdx) {
+      if (state.openedBoxes[slotIdx]) return;
+      if (!roundCtx.active || roundCtx.step !== 3) {
+        showToast('🧠 Nejprve spusť výzvu tlačítkem pod mřížkou!');
+        return;
+      }
+      const boxId = state.boxOrder[slotIdx];
+      const boxObj = BOXES_DATA.find(b => b.id === boxId);
+      roundCtx.slotIdx = slotIdx;
+      roundCtx.boxObj = boxObj;
+      roundCtx.step = 4;
+      roundCtx.xrayActive = false;
+      roundCtx.chaosDone = false;
+      renderBoxDecisionModal();
+    }
+
+    /* KROK 4 & 5: POPISEK VZHLEDU + X-RAY + 15 s CHAOSU + DECISION TIME */
+    function renderBoxDecisionModal() {
+      stopAllTimers();
+      const winner = state.teams[roundCtx.winnerTeamIdx];
+      const box = roundCtx.boxObj;
+      const slotNum = roundCtx.slotIdx + 1;
+
+      const xraySection = winner.hasXray
+        ? `<div class="xray-banner">
+             <button type="button" id="xray-use-btn" class="btn btn-gold" onclick="triggerXrayPeek()">
+               🕶️ Použít Rentgenové brýle (Tajně zobrazit učiteli na 4 s)
+             </button>
+             <div style="font-size:0.85rem; color:#78350F; font-weight:700; margin-top:6px;">
+               ⚠️ Pozor: Otočte obrazovku od třídy nebo pošeptejte vítězi! Po použití se brýle spotřebují.
+             </div>
+             <div id="xray-secret-box" class="xray-secret-reveal hidden"></div>
+           </div>`
+        : '';
+
+      const giftButtons = state.teams
+        .map((t, idx) => idx === roundCtx.winnerTeamIdx ? '' : `
+          <button type="button" class="btn btn-red btn-lg" onclick="commitBoxDecision('gift', ${idx})">
+            👉 "We GIFT it to ${escapeHtml(t.name)}!"
+          </button>
+        `)
+        .join('');
+
+      openModal(`
+        <div class="modal-header gold-mode">
+          <h2>🎁 KRABICE #${slotNum} — Vybírá ${escapeHtml(winner.name)}</h2>
+          <button type="button" class="modal-close" onclick="enterBoxPickingStep()" title="Zpět k výběru jiné krabice">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="box-stage-card">
+            <div class="box-big-icon">${box.icon}</div>
+            <div class="box-appearance-title">Krabice #${slotNum}: ${escapeHtml(box.appearance)}</div>
+            <div class="box-secret-badge">🔒 TAJNÝ OBSAH JE SKRYTÝ — VZHLED KLAME!</div>
+          </div>
+
+          ${xraySection}
+
+          <div class="chaos-bar">
+            <div class="chaos-text">
+              🗣️ Ostatní týmy mají 15 vteřin na ukecávání a blafování!
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div id="chaos-timer-box" class="timer-box" style="padding:4px 12px;">
+                <span id="chaos-timer-digits" class="timer-digits tabular" style="font-size:1.5rem; min-width:52px;">15s</span>
+              </div>
+              <button type="button" id="chaos-start-btn" class="btn btn-gold" onclick="startChaosCountdown()">
+                ▶️ Spustit 15 s chaosu!
+              </button>
+            </div>
+          </div>
+
+          <div class="decision-box">
+            <div class="decision-prompt">
+              🗣️ DECISION TIME! ${escapeHtml(winner.name)}, řekněte nahlas anglicky:
+            </div>
+            <div class="decision-buttons">
+              <button type="button" class="btn btn-green btn-lg" onclick="commitBoxDecision('keep', ${roundCtx.winnerTeamIdx})">
+                🎁 "We KEEP it!" (Necháváme si ji)
+              </button>
+              ${giftButtons}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function triggerXrayPeek() {
+      const winner = state.teams[roundCtx.winnerTeamIdx];
+      if (!winner.hasXray) return;
+      if (!confirm('Chceš nyní spotřebovat 🕶️ Rentgenové brýle a na 4 vteřiny tajně odhalit obsah krabice? (Otoč obrazovku od žáků!)')) {
+        return;
+      }
+      winner.hasXray = false;
+      saveState();
+      renderGame();
+      SoundFX.shield();
+
+      const btn = document.getElementById('xray-use-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '🕶️ Rentgenové brýle spotřebovány';
+      }
+      const secretBox = document.getElementById('xray-secret-box');
+      if (secretBox) {
+        const box = roundCtx.boxObj;
+        let left = 4;
+        secretBox.classList.remove('hidden');
+        secretBox.textContent = `🕶️ TAJNÝ OBSAH (${left}s): ${box.title} — ${box.desc}`;
+        const id = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(id);
+            secretBox.textContent = '🔒 Rentgenový pohled vypršel!';
+          } else {
+            secretBox.textContent = `🕶️ TAJNÝ OBSAH (${left}s): ${box.title} — ${box.desc}`;
+          }
+        }, 1000);
+        activeTimers.push(id);
+      }
+    }
+
+    function startChaosCountdown() {
+      stopAllTimers();
+      let sec = 15;
+      const btn = document.getElementById('chaos-start-btn');
+      const digits = document.getElementById('chaos-timer-digits');
+      const tBox = document.getElementById('chaos-timer-box');
+      if (btn) btn.disabled = true;
+      if (digits) digits.textContent = '15s';
+      if (tBox) tBox.classList.remove('urgent');
+
+      const id = setInterval(() => {
+        sec--;
+        if (digits) digits.textContent = `${Math.max(0, sec)}s`;
+        if (sec <= 5 && sec > 0) {
+          SoundFX.tick();
+          if (tBox) tBox.classList.add('urgent');
+        }
+        if (sec <= 0) {
+          stopAllTimers();
+          SoundFX.buzzer();
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '↺ Znovu 15 s';
+          }
+        }
+      }, 1000);
+      activeTimers.push(id);
+    }
+
+    /* KROK 6: VELKÉ ODHALENÍ, ŠTÍT (🛡️) A PROVEDENÍ EFEKTU */
+    function commitBoxDecision(decision, recipientIdx) {
+      stopAllTimers();
+      roundCtx.decision = decision;
+      roundCtx.attackerIdx = roundCtx.winnerTeamIdx;
+      roundCtx.recipientIdx = recipientIdx;
+      roundCtx.step = 6;
+      roundCtx.effectResolved = false;
+      roundCtx.resultLines = [];
+
+      const box = roundCtx.boxObj;
+      // Play reveal sound
+      if (box.category === 'good') SoundFX.jackpot();
+      else if (box.category === 'shield') SoundFX.shield();
+      else if (box.category === 'trap' || box.category === 'curse') SoundFX.trap();
+      else SoundFX.swirl();
+
+      // Mark box as opened
+      state.openedBoxes[roundCtx.slotIdx] = {
+        boxId: box.id,
+        icon: box.icon,
+        ownerName: state.teams[recipientIdx].name,
+        shortTag: box.shortTag
+      };
+      saveState();
+      renderGame();
+
+      // Check if recipient has Shield and box is harmful directly to recipient
+      const recipient = state.teams[recipientIdx];
+      const isDirectlyHarmful = isBoxHarmfulToRecipient(box, recipientIdx);
+      if (isDirectlyHarmful && recipient.shields > 0) {
+        renderShieldInterceptModal(recipientIdx, roundCtx.attackerIdx, (reflected) => {
+          if (reflected) {
+            recipient.shields--;
+            SoundFX.shield();
+            if (roundCtx.attackerIdx !== recipientIdx) {
+              roundCtx.resultLines.push(`🛡️ ${recipient.name} ZAKŘIČELI „SHIELD!“ Efekt se odráží zpět na ${state.teams[roundCtx.attackerIdx].name}!`);
+              roundCtx.recipientIdx = roundCtx.attackerIdx;
+              saveState();
+              renderGame();
+              executeBoxEffect();
+            } else {
+              roundCtx.resultLines.push(`🛡️ ${recipient.name} ZAKŘIČELI „SHIELD!“ Past byla kompletně zablokována!`);
+              roundCtx.effectResolved = true;
+              saveState();
+              renderGame();
+              renderRevealModal();
+            }
+          } else {
+            executeBoxEffect();
+          }
+        });
+      } else {
+        executeBoxEffect();
+      }
+    }
+
+    function isBoxHarmfulToRecipient(box, recipientIdx) {
+      if (box.harmful) return true;
+      // Box #9 doubles debt if score < 0
+      if (box.effect === 'doubleScore' && state.teams[recipientIdx].score < 0) return true;
+      return false;
+    }
+
+    function renderShieldInterceptModal(defenderIdx, attackerIdx, onChoice) {
+      const box = roundCtx.boxObj;
+      const defender = state.teams[defenderIdx];
+      const attacker = state.teams[attackerIdx];
+      const isSelf = defenderIdx === attackerIdx;
+
+      window._shieldCallback = onChoice;
+
+      openModal(`
+        <div class="modal-header green-mode" style="background:linear-gradient(90deg,#0369A1,#0284C7);">
+          <h2>🛡️ POZOR! ${escapeHtml(defender.name)} MÁ KOUZELNÝ ŠTÍT!</h2>
+        </div>
+        <div class="modal-body">
+          <div class="reveal-box ${box.category}">
+            <div class="box-big-icon">${box.icon}</div>
+            <div class="reveal-title">${escapeHtml(box.title)}</div>
+            <div class="reveal-desc">${escapeHtml(box.desc)}</div>
+          </div>
+
+          <div class="shield-intercept-box">
+            <h3>🛡️ ${escapeHtml(defender.name)} má ${defender.shields}× Kouzelný štít!</h3>
+            <p style="font-weight:700; color:#0C4A6E; margin-bottom:16px;">
+              ${isSelf
+                ? 'Použijí svůj štít k zablokování této pasti?'
+                : `Pokud teď zakřičí „SHIELD!“, celý efekt se odrazí zpět na útočníka (${escapeHtml(attacker.name)})!`}
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+              <button type="button" class="btn btn-ice btn-lg" onclick="window._shieldCallback(true)">
+                🛡️ ZAKŘIČELI „SHIELD!“ (${isSelf ? 'Zablokovat past!' : 'Odrazit zpět na ' + escapeHtml(attacker.name) + '!'})
+              </button>
+              <button type="button" class="btn btn-red btn-lg" onclick="window._shieldCallback(false)">
+                💥 Nechávají si efekt (Štít šetří)
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeBoxEffect() {
+      const box = roundCtx.boxObj;
+      const rIdx = roundCtx.recipientIdx;
+      const team = state.teams[rIdx];
+
+      // Automatic non-interactive effects
+      if (box.effect === 'points') {
+        team.score += box.amount;
+        const sign = box.amount >= 0 ? '+' : '';
+        roundCtx.resultLines.push(`${team.name}: ${sign}${box.amount} bodů (Nové skóre: ${team.score} b.)`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'halveScore') {
+        const oldScore = team.score;
+        const newScore = Math.round((oldScore / 2) / 50) * 50;
+        team.score = newScore;
+        roundCtx.resultLines.push(`🪓 ${team.name}: ${oldScore} b. ÷ 2 → ${newScore} b. (zaokrouhleno na padesátky)`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'doubleScore') {
+        const oldScore = team.score;
+        team.score = oldScore * 2;
+        roundCtx.resultLines.push(`✨ ${team.name}: ${oldScore} b. × 2 → ${team.score} b.`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'swapLeader') {
+        SoundFX.swirl();
+        const sorted = state.teams.map((t, i) => ({ i, s: t.score })).sort((a, b) => b.s - a.s);
+        let targetIdx = sorted[0].i;
+        if (targetIdx === rIdx) {
+          targetIdx = sorted[1].i;
+        }
+        const target = state.teams[targetIdx];
+        const tmp = team.score;
+        team.score = target.score;
+        target.score = tmp;
+        roundCtx.resultLines.push(`🔄 ${team.name} si vyměnili celé skóre s ${target.name}! (${team.name}: ${team.score} b., ${target.name}: ${target.score} b.)`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'swapLast') {
+        SoundFX.swirl();
+        const sorted = state.teams.map((t, i) => ({ i, s: t.score })).sort((a, b) => a.s - b.s);
+        const minScore = sorted[0].s;
+        if (team.score === minScore) {
+          team.score += 100;
+          roundCtx.resultLines.push(`🎁 ${team.name} už jsou na posledním místě — dostávají +100 bodů bolestné! (${team.score} b.)`);
+        } else {
+          const targetIdx = sorted[0].i;
+          const target = state.teams[targetIdx];
+          const tmp = team.score;
+          team.score = target.score;
+          target.score = tmp;
+          roundCtx.resultLines.push(`😱 ${team.name} si vyměnili celé skóre s posledním týmem ${target.name}! (${team.name}: ${team.score} b., ${target.name}: ${target.score} b.)`);
+        }
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'charity') {
+        const minScore = Math.min(...state.teams.map(t => t.score));
+        if (team.score === minScore) {
+          team.score += 250;
+          roundCtx.resultLines.push(`🎅 ${team.name} jsou poslední — dostávají +250 bodů přímo od Santy! (${team.score} b.)`);
+        } else {
+          const lastIdx = state.teams.findIndex(t => t.score === minScore);
+          const lastTeam = state.teams[lastIdx];
+          team.score -= 250;
+          lastTeam.score += 250;
+          roundCtx.resultLines.push(`💝 ${team.name} (-250 b.) darovali 250 bodů týmu ${lastTeam.name} (+250 b.)!`);
+        }
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'othersLose') {
+        state.teams.forEach((t, idx) => {
+          if (idx !== rIdx) {
+            t.score += box.amount;
+          }
+        });
+        roundCtx.resultLines.push(`🦌 Všichni ostatní kromě ${team.name} ztrácí ${box.amount} bodů!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'robinHood') {
+        let totalStolen = 0;
+        state.teams.forEach((t, idx) => {
+          if (idx !== rIdx) {
+            t.score -= 150;
+            totalStolen += 150;
+          }
+        });
+        team.score += totalStolen;
+        roundCtx.resultLines.push(`🏹 ${team.name} sebrali 150 b. každému soupeři (celkem +${totalStolen} b.)!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'carouselRight') {
+        SoundFX.swirl();
+        const oldScores = state.teams.map(t => t.score);
+        const n = state.teams.length;
+        for (let i = 0; i < n; i++) {
+          state.teams[(i + 1) % n].score = oldScores[i];
+        }
+        roundCtx.resultLines.push(`🌪️ Všechny týmy si posunuly celé skóre o 1 místo DOPRAVA!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'carouselLeft') {
+        SoundFX.swirl();
+        const oldScores = state.teams.map(t => t.score);
+        const n = state.teams.length;
+        for (let i = 0; i < n; i++) {
+          state.teams[i].score = oldScores[(i + 1) % n];
+        }
+        roundCtx.resultLines.push(`🌪️ Všechny týmy si posunuly celé skóre o 1 místo DOLEVA!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'mouseCurseSelf') {
+        team.score -= 150;
+        applyCurseToTeam(rIdx, 'mouse', '🐭', 'Myš');
+        roundCtx.resultLines.push(`🐭 ${team.name} ztrácí -150 bodů a na 2 kola dostávají MYŠÍ KLETBU!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'shieldBonus') {
+        team.score += box.amount;
+        team.shields += 1;
+        roundCtx.resultLines.push(`🛡️ ${team.name} získávají +${box.amount} bodů a Kouzelný štít!`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'justice') {
+        const changes = [];
+        state.teams.forEach(t => {
+          if (t.score > 600) {
+            t.score -= 250;
+            changes.push(`${t.name}: -250 b.`);
+          } else if (t.score < 600) {
+            t.score += 250;
+            changes.push(`${t.name}: +250 b.`);
+          } else {
+            changes.push(`${t.name}: beze změny`);
+          }
+        });
+        roundCtx.resultLines.push(`⚖️ Vánoční spravedlnost: ${changes.join(' | ')}`);
+        roundCtx.effectResolved = true;
+      } else if (box.effect === 'allLose') {
+        state.teams.forEach(t => { t.score += box.amount; });
+        roundCtx.resultLines.push(`⚡ Výpadek proudu! Všechny týmy ztrácí ${box.amount} bodů!`);
+        roundCtx.effectResolved = true;
+      }
+
+      saveState();
+      renderGame();
+      renderRevealModal();
+    }
+
+    function applyCurseToTeam(teamIdx, type, icon, label) {
+      const team = state.teams[teamIdx];
+      team.curses.push({
+        id: Date.now() + Math.random(),
+        type,
+        icon,
+        label,
+        turnsLeft: 2,
+        justApplied: (teamIdx === roundCtx.turnTeamIdx)
+      });
+    }
+
+    function renderRevealModal() {
+      const box = roundCtx.boxObj;
+      const rIdx = roundCtx.recipientIdx;
+      const team = state.teams[rIdx];
+      const headerClass = box.category === 'good' ? 'green-mode'
+        : box.category === 'trap' ? 'steal-mode'
+        : box.category === 'curse' ? 'grinch-mode'
+        : 'gold-mode';
+
+      let interactiveHtml = '';
+      if (!roundCtx.effectResolved) {
+        if (box.effect === 'stealOne') {
+          const btns = state.teams.map((t, i) => i === rIdx ? '' : `
+            <button type="button" class="btn btn-red" onclick="resolveStealOne(${i})">
+              🦹 Ukrást 200 b. od ${escapeHtml(t.name)} (${t.score} b.)
+            </button>
+          `).join('');
+          interactiveHtml = `
+            <div class="interactive-effect-box">
+              <h3>🦹 ${escapeHtml(team.name)} dostává +200 b. — od koho ukradne dalších 200 bodů?</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">${btns}</div>
+            </div>
+          `;
+        } else if (box.effect === 'curseOther') {
+          const btns = state.teams.map((t, i) => `
+            <button type="button" class="btn btn-grinch" onclick="resolveCurseOther(${i})">
+              ${box.curseIcon} Zaklít ${escapeHtml(t.name)}
+            </button>
+          `).join('');
+          interactiveHtml = `
+            <div class="interactive-effect-box">
+              <h3>${box.curseIcon} ${escapeHtml(team.name)} dostává +${box.bonus} b. — který tým zakleje kletbou „${escapeHtml(box.curseLabel)}“ na 2 kola?</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">${btns}</div>
+            </div>
+          `;
+        } else if (box.effect === 'duel') {
+          if (roundCtx.duelOpponentIdx === undefined) {
+            const btns = state.teams.map((t, i) => i === rIdx ? '' : `
+              <button type="button" class="btn btn-purple" onclick="pickDuelOpponent(${i})">
+                ⚔️ Vyzvat ${escapeHtml(t.name)}
+              </button>
+            `).join('');
+            interactiveHtml = `
+              <div class="interactive-effect-box">
+                <h3>⚔️ ${escapeHtml(team.name)}, vyberte si soupeře na Kámen–Nůžky–Papír o 300 bodů!</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">${btns}</div>
+              </div>
+            `;
+          } else {
+            const opp = state.teams[roundCtx.duelOpponentIdx];
+            interactiveHtml = `
+              <div class="interactive-effect-box">
+                <h3>✊✌️✋ DUEL: ${escapeHtml(team.name)} vs. ${escapeHtml(opp.name)} — Kdo vyhrál?</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+                  <button type="button" class="btn btn-green btn-lg" onclick="resolveDuel(${rIdx}, ${roundCtx.duelOpponentIdx})">
+                    🏆 Vyhráli ${escapeHtml(team.name)} (+300 b.)
+                  </button>
+                  <button type="button" class="btn btn-red btn-lg" onclick="resolveDuel(${roundCtx.duelOpponentIdx}, ${rIdx})">
+                    🏆 Vyhráli ${escapeHtml(opp.name)} (+300 b.)
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        } else if (box.effect === 'singing') {
+          interactiveHtml = `
+            <div class="interactive-effect-box">
+              <h3>🎤 Zazpívali ${escapeHtml(team.name)} alespoň 5 vteřin „Jingle Bells“ nebo „We Wish You a Merry Christmas“?</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+                <button type="button" class="btn btn-green btn-lg" onclick="resolveSinging(true)">
+                  🎶 ANO, ZAZPÍVALI! (+300 b.)
+                </button>
+                <button type="button" class="btn btn-red btn-lg" onclick="resolveSinging(false)">
+                  🙈 ODMÍTLI (-100 b.)
+                </button>
+              </div>
+            </div>
+          `;
+        } else if (box.effect === 'christmasWish') {
+          if (roundCtx.wishPlusIdx === undefined) {
+            const btns = state.teams.map((t, i) => `
+              <button type="button" class="btn btn-green" onclick="pickWishPlus(${i})">
+                🎁 +400 b. pro ${escapeHtml(t.name)}
+              </button>
+            `).join('');
+            interactiveHtml = `
+              <div class="interactive-effect-box">
+                <h3>🌠 Krok 1/2: Který tým dostane +400 bodů? (Můžete i sebe!)</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">${btns}</div>
+              </div>
+            `;
+          } else {
+            const btns = state.teams.map((t, i) => i === roundCtx.wishPlusIdx ? '' : `
+              <button type="button" class="btn btn-red" onclick="resolveWishMinus(${i})">
+                💥 -200 b. pro ${escapeHtml(t.name)}
+              </button>
+            `).join('');
+            interactiveHtml = `
+              <div class="interactive-effect-box">
+                <h3>🌠 Krok 2/2: ${escapeHtml(state.teams[roundCtx.wishPlusIdx].name)} dostává +400 b. Který druhý tým ztratí -200 bodů?</h3>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">${btns}</div>
+              </div>
+            `;
+          }
+        } else if (box.effect === 'megaLottery') {
+          interactiveHtml = `
+            <div class="interactive-effect-box">
+              <h3>🎲 Učitel drží za zády 1 nebo 2 prsty! Tipují ${escapeHtml(team.name)} správně?</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;">
+                <button type="button" class="btn btn-green btn-lg" onclick="resolveMegaLottery(true)">
+                  🎉 UHODLI! (+700 b. — REKORD!)
+                </button>
+                <button type="button" class="btn btn-red btn-lg" onclick="resolveMegaLottery(false)">
+                  💥 VEDLE! (-350 b.)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const resultHtml = roundCtx.resultLines.length > 0
+        ? `<div class="result-log">${roundCtx.resultLines.map(l => `<div>${escapeHtml(l)}</div>`).join('')}</div>`
+        : '';
+
+      openModal(`
+        <div class="modal-header ${headerClass}">
+          <h2>🎉 VELKÉ ODHALENÍ — KRABICE #${roundCtx.slotIdx + 1} (${escapeHtml(team.name)})</h2>
+        </div>
+        <div class="modal-body">
+          <div class="reveal-box ${box.category}">
+            <div class="box-big-icon">${box.icon}</div>
+            <div class="reveal-title">${escapeHtml(box.title)}</div>
+            <div class="reveal-desc">${escapeHtml(box.desc)}</div>
+          </div>
+
+          ${interactiveHtml}
+          ${resultHtml}
+
+          ${roundCtx.effectResolved ? `
+            <div style="text-align:center;">
+              <button type="button" class="btn btn-green btn-lg" onclick="finishTurnAndAdvance()">
+                ✅ Dokončit tah (Další tým)
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    /* Interactive Effect Resolvers (including Shield protection for targeted victims!) */
+    function resolveStealOne(victimIdx) {
+      const rIdx = roundCtx.recipientIdx;
+      const owner = state.teams[rIdx];
+      const victim = state.teams[victimIdx];
+
+      const apply = (shielded) => {
+        owner.score += 200;
+        if (shielded) {
+          victim.shields--;
+          owner.score -= 200;
+          SoundFX.shield();
+          roundCtx.resultLines.push(`🛡️ ${victim.name} ZAKŘIČELI „SHIELD!“ Krádež 200 b. se odrazila zpět na ${owner.name}! (${owner.name} celkem +0 b.)`);
+        } else {
+          victim.score -= 200;
+          owner.score += 200;
+          SoundFX.jackpot();
+          roundCtx.resultLines.push(`🦹 ${owner.name} získali +200 b. a ukradli 200 b. od ${victim.name}! (Celkem +400 b. pro ${owner.name}, -200 b. pro ${victim.name})`);
+        }
+        roundCtx.effectResolved = true;
+        saveState();
+        renderGame();
+        renderRevealModal();
+      };
+
+      if (victim.shields > 0) {
+        renderShieldInterceptModal(victimIdx, rIdx, apply);
+      } else {
+        apply(false);
+      }
+    }
+
+    function resolveCurseOther(victimIdx) {
+      const box = roundCtx.boxObj;
+      const rIdx = roundCtx.recipientIdx;
+      const owner = state.teams[rIdx];
+      const victim = state.teams[victimIdx];
+
+      const apply = (shielded) => {
+        owner.score += box.bonus;
+        if (shielded) {
+          victim.shields--;
+          applyCurseToTeam(rIdx, box.curseType, box.curseIcon, box.curseLabel);
+          SoundFX.shield();
+          roundCtx.resultLines.push(`🛡️ ${victim.name} ZAKŘIČELI „SHIELD!“ Kletba ${box.curseIcon} ${box.curseLabel} se odrazila zpět na ${owner.name}! (${owner.name} dostali +${box.bonus} b.)`);
+        } else {
+          applyCurseToTeam(victimIdx, box.curseType, box.curseIcon, box.curseLabel);
+          SoundFX.trap();
+          roundCtx.resultLines.push(`${box.curseIcon} ${owner.name} dostali +${box.bonus} b. a zakleli ${victim.name} kletbou „${box.curseLabel}“ na 2 kola!`);
+        }
+        roundCtx.effectResolved = true;
+        saveState();
+        renderGame();
+        renderRevealModal();
+      };
+
+      if (victimIdx !== rIdx && victim.shields > 0) {
+        renderShieldInterceptModal(victimIdx, rIdx, apply);
+      } else {
+        apply(false);
+      }
+    }
+
+    function pickDuelOpponent(oppIdx) {
+      roundCtx.duelOpponentIdx = oppIdx;
+      renderRevealModal();
+    }
+
+    function resolveDuel(winnerIdx, loserIdx) {
+      const winner = state.teams[winnerIdx];
+      const loser = state.teams[loserIdx];
+      winner.score += 300;
+      loser.score -= 300;
+      SoundFX.jackpot();
+      roundCtx.resultLines.push(`⚔️ DUEL: ${winner.name} vyhráli! Berou +300 b. od ${loser.name} (-300 b.)!`);
+      roundCtx.effectResolved = true;
+      delete roundCtx.duelOpponentIdx;
+      saveState();
+      renderGame();
+      renderRevealModal();
+    }
+
+    function resolveSinging(sang) {
+      const team = state.teams[roundCtx.recipientIdx];
+      if (sang) {
+        team.score += 300;
+        SoundFX.jackpot();
+        roundCtx.resultLines.push(`🎤 Bravo! ${team.name} zazpívali a získávají +300 bodů!`);
+      } else {
+        team.score -= 100;
+        SoundFX.trap();
+        roundCtx.resultLines.push(`🙈 ${team.name} odmítli zpívat: -100 bodů!`);
+      }
+      roundCtx.effectResolved = true;
+      saveState();
+      renderGame();
+      renderRevealModal();
+    }
+
+    function pickWishPlus(idx) {
+      roundCtx.wishPlusIdx = idx;
+      renderRevealModal();
+    }
+
+    function resolveWishMinus(victimIdx) {
+      const plusIdx = roundCtx.wishPlusIdx;
+      const rIdx = roundCtx.recipientIdx;
+      const plusTeam = state.teams[plusIdx];
+      const victim = state.teams[victimIdx];
+
+      const apply = (shielded) => {
+        plusTeam.score += 400;
+        if (shielded) {
+          victim.shields--;
+          state.teams[rIdx].score -= 200;
+          SoundFX.shield();
+          roundCtx.resultLines.push(`🌠 ${plusTeam.name}: +400 b. | 🛡️ ${victim.name} ZAKŘIČELI „SHIELD!“ Ztráta -200 b. se odrazila na ${state.teams[rIdx].name}!`);
+        } else {
+          victim.score -= 200;
+          SoundFX.jackpot();
+          roundCtx.resultLines.push(`🌠 Vánoční přání: ${plusTeam.name} získávají +400 b. a ${victim.name} ztrácí -200 b.!`);
+        }
+        roundCtx.effectResolved = true;
+        delete roundCtx.wishPlusIdx;
+        saveState();
+        renderGame();
+        renderRevealModal();
+      };
+
+      if (victimIdx !== rIdx && victim.shields > 0) {
+        renderShieldInterceptModal(victimIdx, rIdx, apply);
+      } else {
+        apply(false);
+      }
+    }
+
+    function resolveMegaLottery(won) {
+      const team = state.teams[roundCtx.recipientIdx];
+      if (won) {
+        team.score += 700;
+        SoundFX.fanfare();
+        ConfettiEngine.launch();
+        roundCtx.resultLines.push(`🎲 MEGA JACKPOT! ${team.name} uhodli a získávají rekordních +700 bodů!`);
+      } else {
+        team.score -= 350;
+        SoundFX.trap();
+        roundCtx.resultLines.push(`🎲 Bohužel vedle! ${team.name} ztrácí -350 bodů!`);
+      }
+      roundCtx.effectResolved = true;
+      saveState();
+      renderGame();
+      renderRevealModal();
+    }
+
+    function finishTurnAndAdvance() {
+      stopAllTimers();
+      const finishedTeam = state.teams[roundCtx.turnTeamIdx];
+      finishedTeam.turnsPlayed += 1;
+      state.totalTurns += 1;
+
+      // Auto-decrement active curses for the team whose turn just finished
+      if (finishedTeam.curses && finishedTeam.curses.length > 0) {
+        finishedTeam.curses = finishedTeam.curses
+          .map(c => {
+            if (c.justApplied) {
+              return { ...c, justApplied: false };
+            }
+            return { ...c, turnsLeft: c.turnsLeft - 1 };
+          })
+          .filter(c => c.turnsLeft > 0);
+      }
+
+      // Advance to next team A -> B -> C -> D -> A
+      state.currentTurnIndex = (roundCtx.turnTeamIdx + 1) % state.teams.length;
+      roundCtx.active = false;
+      roundCtx.step = 0;
+
+      closeModal();
+      saveState();
+      renderGame();
+    }
+
+    function abortRoundModal() {
+      stopAllTimers();
+      roundCtx.active = false;
+      roundCtx.step = 0;
+      closeModal();
+      renderGame();
+    }
+
+    /* ====================================================================
+       9. POLOČASOVÁ BOMBA: DRAŽBA RENTGENOVÝCH BRÝLÍ (🕶️ X-RAY)
+    ==================================================================== */
+    function openAuctionModal() {
+      stopAllTimers();
+      auctionCtx = {
+        currentBid: 100,
+        hasBid: false,
+        leaderIdx: null
+      };
+      renderAuctionModal();
+    }
+
+    function renderAuctionModal() {
+      const leaderText = auctionCtx.hasBid
+        ? `Vedoucí dražitel: 👑 ${escapeHtml(state.teams[auctionCtx.leaderIdx].name)}`
+        : 'Vyvolávací cena: 100 bodů — Kdo nabídne první?';
+
+      const cards = state.teams.map((t, idx) => {
+        const isLeading = auctionCtx.hasBid && auctionCtx.leaderIdx === idx;
+        const nextPrice = auctionCtx.hasBid ? auctionCtx.currentBid + 50 : 100;
+        return `
+          <div class="auction-team-card ${isLeading ? 'leading' : ''}">
+            <div style="font-family:'Fredoka',sans-serif; font-size:1.25rem; font-weight:700;">${escapeHtml(t.name)}</div>
+            <div class="tabular" style="font-weight:800; color:var(--slate-700); margin:4px 0 10px;">Konto: ${t.score} b.</div>
+            <button type="button" class="btn ${isLeading ? 'btn-gold' : 'btn-purple'} btn-sm" style="width:100%;" ${isLeading ? 'disabled' : ''} onclick="placeAuctionBid(${idx})">
+              ${isLeading ? '👑 Vede dražbu' : `🙋 Přihodit (${nextPrice} b.)`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="modal-header" style="background:linear-gradient(90deg,#5B21B6,#7C3AED);">
+          <h2>⚡ POLOČASOVÁ BOMBA: TAJNÁ DRAŽBA 🕶️ X-RAY BRÝLÍ</h2>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div style="background:#F5F3FF; border:2px solid #C4B5FD; border-radius:14px; padding:14px 18px; text-align:center; font-weight:800; color:#4C1D95; font-size:1.08rem;">
+            🕶️ Rentgenové brýle: 1× v druhé půlce hry se tajně dozvíte obsah vybrané krabice ještě PŘED rozhodnutím KEEP / GIFT!
+          </div>
+
+          <div class="auction-price-display">
+            <div style="font-size:0.95rem; opacity:0.85; text-transform:uppercase; font-weight:800;">Aktuální nejvyšší nabídka</div>
+            <div class="auction-bid-val tabular">${auctionCtx.currentBid} bodů</div>
+            <div style="font-size:1.15rem; font-weight:800; margin-top:4px; color:#FDE68A;">${leaderText}</div>
+          </div>
+
+          <div class="auction-teams-grid">${cards}</div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:18px;">
+            <button type="button" class="btn btn-gold btn-lg" ${!auctionCtx.hasBid ? 'disabled' : ''} onclick="completeAuction()">
+              🔨 PRODÁNO! (-${auctionCtx.currentBid} b. &amp; přidat 🕶️ X-Ray)
+            </button>
+            <button type="button" class="btn btn-light" onclick="closeModal()">
+              Zavřít bez prodeje
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function placeAuctionBid(teamIdx) {
+      if (!auctionCtx.hasBid) {
+        auctionCtx.hasBid = true;
+        auctionCtx.currentBid = 100;
+        auctionCtx.leaderIdx = teamIdx;
+      } else {
+        auctionCtx.currentBid += 50;
+        auctionCtx.leaderIdx = teamIdx;
+      }
+      SoundFX.hint();
+      renderAuctionModal();
+    }
+
+    function completeAuction() {
+      if (!auctionCtx.hasBid || auctionCtx.leaderIdx === null) return;
+      const winner = state.teams[auctionCtx.leaderIdx];
+      winner.score -= auctionCtx.currentBid;
+      winner.hasXray = true;
+      SoundFX.gavel();
+      saveState();
+      closeModal();
+      renderGame();
+      showToast(`🔨 PRODÁNO! ${winner.name} získali 🕶️ Rentgenové brýle za ${auctionCtx.currentBid} bodů!`);
+    }
+
+    /* ====================================================================
+       10. VELKÉ FINÁLE: „ALL-IN SANTA ROULETTE!“ & DIPLOMY
+    ==================================================================== */
+    function openFinaleModal() {
+      stopAllTimers();
+      SoundFX.midnightBells();
+
+      // Initialize finale bets
+      state.finale = {
+        bets: {},
+        hidden: true,
+        results: {},
+        questionShown: false,
+        keyShown: false
+      };
+      state.teams.forEach((t, i) => {
+        state.finale.bets[i] = 0;
+        state.finale.results[i] = null; // 'correct' | 'wrong' | null
+      });
+      renderFinaleModal();
+    }
+
+    function getTeamMaxBet(team) {
+      return team.score > 0 ? team.score : 200;
+    }
+
+    function renderFinaleModal() {
+      const f = state.finale;
+      const teamCards = state.teams.map((t, i) => {
+        const isRescue = t.score <= 0;
+        const maxBet = getTeamMaxBet(t);
+        const curBet = f.bets[i] ?? 0;
+        const res = f.results[i];
+
+        return `
+          <div class="finale-team-card">
+            <h3>${escapeHtml(t.name)}</h3>
+            <div class="tabular" style="font-weight:800; color:var(--slate-700);">Skóre: ${t.score} b.</div>
+            ${isRescue ? '<div class="finale-rescue-badge">🎁 Santův nouzový žeton: sázka až 200 b.!</div>' : ''}
+            <div style="font-size:0.85rem; color:var(--slate-500); font-weight:700; margin-top:6px;">
+              Sázka (0 až ${maxBet} b.):
+            </div>
+            <input
+              type="${f.hidden ? 'password' : 'number'}"
+              class="bet-input tabular"
+              min="0"
+              max="${maxBet}"
+              value="${curBet}"
+              oninput="updateFinaleBet(${i}, this.value)"
+            />
+            <div class="bet-quick-row">
+              <button type="button" class="btn btn-light btn-xs" onclick="setFinaleBet(${i}, 0)">0</button>
+              <button type="button" class="btn btn-light btn-xs" onclick="setFinaleBet(${i}, ${Math.round(maxBet / 2)})">50%</button>
+              <button type="button" class="btn btn-gold btn-xs" onclick="setFinaleBet(${i}, ${maxBet})">ALL-IN</button>
+            </div>
+            ${f.questionShown ? `
+              <div style="display:flex; gap:6px; margin-top:10px;">
+                <button type="button" class="btn ${res === 'correct' ? 'btn-green' : 'btn-light'} btn-sm" style="flex:1;" onclick="setFinaleResult(${i}, 'correct')">
+                  ✅ Správně
+                </button>
+                <button type="button" class="btn ${res === 'wrong' ? 'btn-red' : 'btn-light'} btn-sm" style="flex:1;" onclick="setFinaleResult(${i}, 'wrong')">
+                  ❌ Špatně
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const allGraded = state.teams.every((_, i) => f.results[i] === 'correct' || f.results[i] === 'wrong');
+
+      openModal(`
+        <div class="modal-header gold-mode">
+          <h2>🔔 PŮLNOC! VELKÉ FINÁLE — ALL-IN SANTA ROULETTE!</h2>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div style="background:#0D1B2A; color:#FDE047; border-radius:16px; padding:14px 18px; text-align:center; font-family:'Fredoka',sans-serif; font-size:clamp(1.1rem,2vw,1.45rem); margin-bottom:14px;">
+            🔔 DING-DONG! Půlnoc! Santa musí odstartovat – krabice se zavírají!
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+            <strong style="font-size:1.05rem;">1. Zadejte tajné sázky všech týmů:</strong>
+            <button type="button" class="btn btn-light btn-sm" onclick="toggleFinaleHidden()">
+              ${f.hidden ? '👁️ Odkrýt sázky' : '🙈 Skrýt sázky'}
+            </button>
+          </div>
+
+          <div class="finale-grid">${teamCards}</div>
+
+          ${!f.questionShown ? `
+            <div style="text-align:center; margin-top:18px;">
+              <button type="button" class="btn btn-red btn-lg" onclick="revealFinaleQuestion()">
+                🔥 ZAMKNOUT SÁZKY A UKÁZAT FINÁLNÍ MEGA-OTÁZKU! (45 s)
+              </button>
+            </div>
+          ` : `
+            <div style="margin-top:18px; padding-top:18px; border-top:3px dashed var(--slate-200);">
+              <div class="challenge-meta-row">
+                <span class="challenge-tag" style="background:#FEF3C7; color:#92400E; border-color:var(--gold);">
+                  👑 FINÁLNÍ MEGA-OTÁZKA • 45 s
+                </span>
+                <div id="finale-timer-box" class="timer-box">
+                  <span id="finale-timer-digits" class="timer-digits tabular">45s</span>
+                  <button type="button" class="btn btn-light btn-xs" onclick="startFinaleTimer()">▶ Spustit 45 s</button>
+                </div>
+              </div>
+
+              <div class="challenge-prompt-box">
+                „What belongs to YOU (patří tobě), but other people use it much more than you do?“
+              </div>
+
+              <div id="finale-key-box" class="teacher-key-box ${f.keyShown ? '' : 'hidden'}" style="text-align:center; font-size:1.3rem;">
+                🔑 YOUR NAME! (Tvoje jméno!)
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:14px;">
+                <button type="button" class="btn btn-gold" onclick="toggleFinaleKey()">
+                  👁️ Klíč pro učitele
+                </button>
+                <button type="button" class="btn btn-green btn-lg" ${!allGraded ? 'disabled' : ''} onclick="finalizeAndShowPodium()">
+                  🏆 VYHODNOTIT A SPUSTIT SLAVNOSTNÍ VYHLÁŠENÍ!
+                </button>
+              </div>
+              ${!allGraded ? '<p style="text-align:center; color:var(--slate-500); font-size:0.9rem; margin-top:8px;">Nejprve u každého týmu zaklikni ✅ Správně nebo ❌ Špatně.</p>' : ''}
+            </div>
+          `}
+        </div>
+      `);
+    }
+
+    function updateFinaleBet(idx, rawVal) {
+      const maxBet = getTeamMaxBet(state.teams[idx]);
+      let num = parseInt(rawVal, 10);
+      if (isNaN(num) || num < 0) num = 0;
+      if (num > maxBet) num = maxBet;
+      state.finale.bets[idx] = num;
+    }
+
+    function setFinaleBet(idx, val) {
+      state.finale.bets[idx] = val;
+      renderFinaleModal();
+    }
+
+    function toggleFinaleHidden() {
+      state.finale.hidden = !state.finale.hidden;
+      renderFinaleModal();
+    }
+
+    function revealFinaleQuestion() {
+      state.finale.questionShown = true;
+      renderFinaleModal();
+      startFinaleTimer();
+    }
+
+    function startFinaleTimer() {
+      stopAllTimers();
+      let sec = 45;
+      const digits = document.getElementById('finale-timer-digits');
+      const box = document.getElementById('finale-timer-box');
+      if (digits) digits.textContent = '45s';
+      if (box) box.classList.remove('urgent');
+
+      const id = setInterval(() => {
+        sec--;
+        if (digits) digits.textContent = `${Math.max(0, sec)}s`;
+        if (sec <= 5 && sec > 0) {
+          SoundFX.tick();
+          if (box) box.classList.add('urgent');
+        }
+        if (sec <= 0) {
+          stopAllTimers();
+          SoundFX.buzzer();
+        }
+      }, 1000);
+      activeTimers.push(id);
+    }
+
+    function toggleFinaleKey() {
+      state.finale.keyShown = !state.finale.keyShown;
+      renderFinaleModal();
+    }
+
+    function setFinaleResult(idx, res) {
+      state.finale.results[idx] = res;
+      renderFinaleModal();
+    }
+
+    function finalizeAndShowPodium() {
+      stopAllTimers();
+      state.teams.forEach((t, i) => {
+        const bet = Number(state.finale.bets[i]) || 0;
+        if (state.finale.results[i] === 'correct') {
+          t.score += bet;
+        } else {
+          t.score -= bet;
+        }
+      });
+      saveState();
+      renderGame();
+
+      SoundFX.fanfare();
+      ConfettiEngine.launch();
+
+      const ranked = [...state.teams].sort((a, b) => b.score - a.score);
+      const diplomas = [
+        {
+          title: '👑 Masters of Christmas Chaos',
+          quote: 'Přežili jste Grinche, kletby i zradu spolužáků!'
+        },
+        {
+          title: '🦌 Silver Reindeer Tacticians',
+          quote: 'Těsně pod vrcholem, skvělé nervy!'
+        },
+        {
+          title: '🍪 Lucky Cookie Survivors',
+          quote: 'Aspoň jste se u toho parádně nasmáli!'
+        },
+        {
+          title: "😈 Official Grinch's Best Friends",
+          quote: 'Grinch vám posílá čestnou medaili a přeje šťastné Vánoce!'
+        }
+      ];
+
+      const cardsHtml = ranked.map((t, i) => {
+        const d = diplomas[Math.min(i, 3)];
+        const rankClass = `rank-${Math.min(i + 1, 4)}`;
+        return `
+          <div class="diploma-card ${rankClass}">
+            <div class="diploma-rank-pill">${i + 1}. místo</div>
+            <div class="diploma-team">${escapeHtml(t.name)}</div>
+            <div class="diploma-score tabular">${t.score} bodů</div>
+            <div class="diploma-title">${d.title}</div>
+            <div class="diploma-quote">„${d.quote}“</div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="modal-header gold-mode">
+          <h2>🏆 SLAVNOSTNÍ VYHLÁŠENÍ &amp; VÁNOČNÍ DIPLOMY</h2>
+          <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" style="background:linear-gradient(180deg,#0D1B2A 0%,#162B40 100%); color:#fff;">
+          <div style="text-align:center; margin-bottom:10px;">
+            <h2 style="font-size:clamp(1.6rem,3vw,2.4rem); color:var(--gold);">🎄 MERRY CHRISTMAS &amp; HAPPY CHAOS! 🎄</h2>
+          </div>
+          <div class="podium-grid">${cardsHtml}</div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px;">
+            <button type="button" class="btn btn-gold btn-lg" onclick="ConfettiEngine.launch(); SoundFX.fanfare();">
+              🎉 Znovu konfety!
+            </button>
+            <button type="button" class="btn btn-green btn-lg" onclick="closeModal()">
+              Zpět na tabuli
+            </button>
+            <button type="button" class="btn btn-red" onclick="confirmResetToLobby()">
+              🔄 Nová hra / Lobby
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    /* ====================================================================
+       11. MODAL & UTILITY HELPERS
+    ==================================================================== */
+    function openModal(innerHtml) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="modal-card">${innerHtml}</div>`;
+      root.classList.remove('hidden');
+      root.scrollTop = 0;
+    }
+
+    function closeModal() {
+      stopAllTimers();
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function czPlural(n, one, few, many) {
+      const abs = Math.abs(n);
+      if (abs === 1) return one;
+      if (abs >= 2 && abs <= 4) return few;
+      return many;
+    }
+
+    /* ====================================================================
+       12. BOOTSTRAP
+    ==================================================================== */
+    (function init() {
+      const saved = loadState();
+      if (saved) {
+        state = saved;
+        SnowEngine.setEnabled(state.snowEnabled !== false);
+        renderGame();
+      } else {
+        SnowEngine.setEnabled(true);
+        renderLobby();
+      }
+    })();
+  </script>
+</body>
+</html>
